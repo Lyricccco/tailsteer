@@ -17,7 +17,7 @@
   ];
   const routes = {
     home: "overview",
-    results: "generation",
+    results: document.getElementById("results").dataset.defaultView,
     "results-generation": "generation",
     "results-single-turn": "editing",
     "results-visuals": "visuals",
@@ -34,7 +34,7 @@
     "tab-drift": "frequency",
   };
   const neighbors = {
-    overview: ["generation", "guide", "editing"],
+    overview: [routes.results, "guide", "editing"],
     generation: ["editing", "visuals", "workflows"],
     editing: ["generation", "visuals", "workflows"],
     visuals: ["preservation", "workflows", "editing"],
@@ -44,7 +44,7 @@
     curation: ["terminal", "frequency"],
     terminal: ["curation", "guide"],
     framework: ["guide", "frequency"],
-    guide: ["framework", "generation", "frequency"],
+    guide: ["framework", routes.results, "frequency"],
   };
   let owner,
     timer,
@@ -146,6 +146,7 @@
       intent,
       active,
       ...(neighbors[active] || []),
+      routes.results,
       ...defaultOrder,
     ]);
     const width = contentWidth();

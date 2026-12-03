@@ -72,7 +72,7 @@
   let landingChapter = null, landingTop = 0;
   const chapterTop = chapter => window.scrollY + chapter.getBoundingClientRect().top - header.offsetHeight;
   function chapterHash(chapter) {
-    if (chapter.id === "results" && chapter.dataset.view !== "generation") {
+    if (chapter.id === "results" && chapter.dataset.view !== chapter.dataset.defaultView) {
       const scores = $(".results-pane:not([hidden]) .rs-benchmarks:not([hidden])", chapter);
       return scores ? "#" + scores.id : $(".rs-index [aria-current]", chapter).hash;
     }

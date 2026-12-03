@@ -11,6 +11,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const cards = new Set();
   const section = $("#results");
+  const defaultView = section.dataset.defaultView;
   const images = window.TailSteerImages;
   const evidenceOwner = {};
   const initialIndex = (data) =>
@@ -36,8 +37,9 @@
   const requests = new Map();
   let gallery, evidence,
     currentModel = initialModel,
-    currentView = "generation";
-  let lastModule = "generation";
+    currentView = defaultView;
+  let lastModule = defaultView;
+  section.dataset.view = defaultView;
   let dialogCard = null,
     galleryCards = [];
   const dialog = $("#result-comparison-dialog");
@@ -1147,7 +1149,7 @@
   }
   function applyLinkedResultView() {
     const id = location.hash.slice(1);
-    const view = id === "results" ? "generation" :
+    const view = id === "results" ? defaultView :
       Object.keys(viewIds).find((name) => viewIds[name] === id);
     if (view) selectView(view);
   }

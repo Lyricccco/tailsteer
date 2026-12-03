@@ -39,12 +39,12 @@
     <link rel="stylesheet" href="drift.css?v=5260826e491f" />
     <link rel="stylesheet" href="guide.css?v=d80a3e146c3d" />
     <script src="image-loader.js?v=854f0712b93a" data-originals="https://huggingface.co/datasets/Lyricccco/TailSteer-Results/resolve/7b44ca9a81f8e0f08d1ae32709d01490613565e3/originals/" defer></script>
-    <script src="preload.js?v=37bd285621b0" defer></script>
+    <script src="preload.js?v=1737a74507cf" defer></script>
     <script src="guide.js?v=28a8e4e73ec0" defer></script>
     <script src="studies.js?v=6ef50e94813a" defer></script>
-    <script src="results.js?v=3307fb49c6c9" defer></script>
+    <script src="results.js?v=b8e07802dd5a" defer></script>
     <script src="drift.js?v=f47c231f4168" defer></script>
-    <script src="app.js?v=05f6b015c35e" defer></script>
+    <script src="app.js?v=4dac45ea9dd9" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -521,14 +521,14 @@
         class="chapter results"
         aria-label="Results"
         data-study-catalog="b648148a42e0"
-        data-view="generation"
+        data-default-view="workflows"
       >
         <header class="rs-index" aria-label="Results modules">
           <div class="rs-groups">
             <div class="rs-group">
               <h2><a href="#results-generation">Retain the base models' original generative and editing capabilities.</a></h2>
               <nav aria-label="Generative and editing capabilities">
-                <a href="#results-generation" data-module-link="generation" aria-current="page">Text-to-image</a>
+                <a href="#results-generation" data-module-link="generation">Text-to-image</a>
                 <a href="#results-single-turn" data-module-link="editing">Single-turn Editing</a>
               </nav>
             </div>
@@ -537,13 +537,13 @@
               <nav aria-label="Long-horizon preservation">
                 <a href="#results-visuals" data-module-link="visuals"><span>Multi-turn Editing <small>(Single/Multi Inputs)</small></span></a>
                 <a href="#results-preservation" data-module-link="preservation">Add &amp; Preserve Bench</a>
-                <a href="#results-workflows" data-module-link="workflows">Agentic Workflow</a>
+                <a href="#results-workflows" data-module-link="workflows" aria-current="page">Agentic Workflow</a>
               </nav>
             </div>
           </div>
         </header>
         <div id="results-stage" class="results-stage">
-          <section id="results-generation" class="results-pane rs-pane" data-results-pane="generation" aria-label="Text-to-image">
+          <section id="results-generation" class="results-pane rs-pane" data-results-pane="generation" aria-label="Text-to-image" hidden>
             <div class="rs-module-bar">
               <div class="rs-models" aria-label="Generation backbone" role="group"></div>
               <a href="#results-capabilities" data-score-toggle="capabilities" aria-expanded="false" aria-controls="results-capabilities">Benchmark scores <span aria-hidden="true">↗</span></a>
@@ -570,7 +570,7 @@
             </div>
             <div id="results-single-turn-scores" class="rs-benchmarks" role="region" tabindex="0" aria-label="Single-turn editing benchmark scores" hidden></div>
           </section>
-          <section id="results-workflows" class="results-pane rs-pane" data-results-pane="workflows" aria-label="Agentic Workflow" hidden>
+          <section id="results-workflows" class="results-pane rs-pane" data-results-pane="workflows" aria-label="Agentic Workflow">
             <div class="rs-module-bar">
               <div class="rs-models" aria-label="Agentic Workflow backbone" role="group"></div>
             </div>
