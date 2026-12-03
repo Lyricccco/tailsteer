@@ -22,7 +22,7 @@
     ratio: "1",
     measure: "delta",
   };
-  let topic = "rates",
+  let topic = tabs[0].dataset.topic,
     rendered = "",
     data,
     fetching,
@@ -399,10 +399,10 @@
     ];
   }
   const views = {
-    rates: ratePanel,
     scope: scopePanel,
     sampling: samplingPanel,
     blend: blendPanel,
+    rates: ratePanel,
     precision: precisionPanel,
     weights: weightsPanel,
   };
@@ -525,8 +525,7 @@
     const cell = filmCellWidth(Math.min(width, maxWidth), positive.length);
     const w = [200, 280, 400].find((w) => w >= Math.ceil(cell) * devicePixelRatio) || 400;
     const previews = positive.map((rate) => root + stem + rate + "-" + w + ".webp");
-    if (tier === 0) previews.unshift(root + "measurements.json?v=" + section.dataset.metrics);
-    else previews.push(root + "scope.svg");
+    if (tier === 0) previews.unshift(root + "measurements.json?v=" + section.dataset.metrics, root + "scope.svg");
     return { previews, originals: tier === 0 ? [root + stem + positive[1] + ".webp"] : [] };
   });
 

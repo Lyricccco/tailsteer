@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="guide.css?v=d80a3e146c3d" />
     <script src="image-loader.js?v=854f0712b93a" data-originals="https://huggingface.co/datasets/Lyricccco/TailSteer-Results/resolve/7b44ca9a81f8e0f08d1ae32709d01490613565e3/originals/" defer></script>
     <script src="preload.js?v=37bd285621b0" defer></script>
-    <script src="guide.js?v=f0d3ce84bf40" defer></script>
+    <script src="guide.js?v=28a8e4e73ec0" defer></script>
     <script src="studies.js?v=6ef50e94813a" defer></script>
     <script src="results.js?v=3307fb49c6c9" defer></script>
     <script src="drift.js?v=f47c231f4168" defer></script>
@@ -1677,14 +1677,14 @@
           <h2 class="chapter-title" id="guide-heading">Training guide</h2>
           <div class="guide-wrap">
             <nav class="guide-tabs" aria-label="Training topics" role="tablist">
-              <button id="guide-rates" type="button" role="tab" data-topic="rates" aria-selected="true" tabindex="0" aria-controls="guide-panel">Learning rate</button>
-              <button id="guide-scope" type="button" role="tab" data-topic="scope" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Trainable scope</button>
+              <button id="guide-scope" type="button" role="tab" data-topic="scope" aria-selected="true" tabindex="0" aria-controls="guide-panel">Trainable scope</button>
               <button id="guide-sampling" type="button" role="tab" data-topic="sampling" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Step sampling</button>
               <button id="guide-blend" type="button" role="tab" data-topic="blend" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Velocity blending</button>
+              <button id="guide-rates" type="button" role="tab" data-topic="rates" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Learning rate</button>
               <button id="guide-precision" type="button" role="tab" data-topic="precision" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Precision</button>
               <button id="guide-weights" type="button" role="tab" data-topic="weights" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Weight changes</button>
             </nav>
-            <section id="guide-panel" role="tabpanel" aria-labelledby="guide-rates" tabindex="0"></section>
+            <section id="guide-panel" role="tabpanel" aria-labelledby="guide-scope" tabindex="0"></section>
           </div>
           <dialog id="guide-detail" aria-label="Training figure detail">
             <header><span id="guide-detail-label"></span><button type="button" aria-label="Close figure">×</button></header>
