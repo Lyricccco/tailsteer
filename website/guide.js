@@ -389,7 +389,7 @@
     });
     view.classList.add("guide-heat");
     return [
-      el("h3", "guide-heading", "Most pretrained weights stay at their initial values."),
+      el("h3", "guide-heading", "Most base model's weights stay at their initial values."),
       group("measure", [
         ["delta", "Relative change"],
         ["share", "Weights changed"],
