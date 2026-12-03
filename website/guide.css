@@ -39,21 +39,12 @@
   border-bottom-color: #466da6;
 }
 .guide-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.7rem 2rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.2rem;
-}
-.guide-heading h3 {
-  margin: 0;
+  margin: 0 0 1.2rem;
   font:
     550 clamp(1.15rem, 2vw, 1.7rem) / 1.2 Inter,
     sans-serif;
   letter-spacing: -0.038em;
 }
-.guide-heading small,
 .guide-note,
 .guide-bar-key {
   color: #516579;
@@ -310,9 +301,6 @@
   }
   .guide-tabs button {
     flex-shrink: 0;
-  }
-  .guide-heading {
-    gap: 0.25rem;
   }
   .guide-table-wrap :is(th, td) {
     padding: 0.45rem 0.25rem;

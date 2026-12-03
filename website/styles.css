@@ -1763,16 +1763,19 @@ input[type="range"]::-moz-range-thumb {
   gap: 7px;
 }
 .curation-profile-link {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 6px;
+  display: block;
+  width: fit-content;
+  margin: 0.45rem 0 0 auto;
+  padding-block: 0.15rem;
+  font: 400 0.76rem/1.5 Inter, sans-serif;
   color: var(--blue);
+  text-decoration: underline;
+  text-decoration-color: #b9c8d9;
   text-underline-offset: 3px;
 }
 .curation-profile-link:hover,
 .curation-profile-link:focus-visible {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 #scene-terminal .scene-header {
   grid-template-columns: 1fr auto;

@@ -92,22 +92,9 @@ The four bundled demos cover a 20-turn café scene, skeleton-guided dance, objec
 
 TailSteer’s **data-free training** builds targets from source images and the base model’s own prompted edits, without curated ground-truth edit pairs or multi-turn training sequences.
 
-```mermaid
----
-config:
-  flowchart:
-    padding: 6
-    rankSpacing: 20
-    diagramPadding: 4
----
-flowchart LR
-    accTitle: TailSteer training workflow
-    accDescr: Cache the frozen base model’s trajectories, train TailSteer, and run the trained checkpoint for each edit.
-    cache["Cache<br/>Base rollouts"] --> training["Training<br/>Steer the tail"]
-    training --> inference["Inference<br/>Multi-turn edits"]
-    classDef stage fill:#f1f5fa,stroke:#8da5bd,color:#23394e
-    class cache,training,inference stage
-```
+<p align="center">
+  <a href="docs/training/README.md"><img src="docs/figures/training-workflow.svg" alt="Cache base model rollouts, train TailSteer on the trajectory tail, and use the trained checkpoint for multi-turn editing."></a>
+</p>
 
 [Step-by-step training guide →](docs/training/README.md)
 

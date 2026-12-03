@@ -178,12 +178,12 @@
 #motivation #curation-equation {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; width: 100%;
   gap: 0.12em 0.24em; color: #304358;
-  font: 400 clamp(1.24rem, 2.4vw, 2.15rem)/1.35 TailMath, Georgia, serif;
+  font: 400 clamp(0.62rem, 1.2vw, 1.075rem)/1.35 TailMath, Georgia, serif;
 }
 #curation-equation .equation-group { display: inline-flex; align-items: baseline; gap: 0.16em; }
 #curation-equation .equation-operator { padding: 0; line-height: inherit; color: #53697d; }
 #motivation #curation-equation .equation-term {
-  padding: 0.12em 0.16em; min-height: 0; font: inherit;
+  padding: 0.12em 0.16em; min-height: 24px; align-content: center; font: inherit;
   transition: background calc(220ms / var(--motivation-rate, 1)) ease, color calc(220ms / var(--motivation-rate, 1)) ease;
 }
 .curation-flow[data-phase="preserve"] ~ .equation-line [data-curation-part="source"] { background: #e1efe4; }

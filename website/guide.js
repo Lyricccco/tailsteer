@@ -34,11 +34,6 @@
     if (text !== undefined) item.textContent = text;
     return item;
   }
-  function heading(title, attribution) {
-    const head = el("header", "guide-heading");
-    head.append(el("h3", "", title), el("small", "", attribution));
-    return head;
-  }
   function group(name, options) {
     const group = el("div", "guide-choices");
     group.setAttribute("role", "group");
@@ -175,7 +170,7 @@
       ),
     );
     return [
-      heading("Start with a low learning rate and increase it gradually.", "D.2 · Fig. S6 / Table S4"),
+      el("h3", "guide-heading", "Start with a low learning rate and increase it gradually."),
       grid(left, right),
     ];
   }
@@ -194,10 +189,7 @@
       "Exterior LPIPS ↓",
     ].map((name, i) => [name, data.scope[0][i + 1], data.scope[1][i + 1]]);
     return [
-      heading(
-        "Train the conditioning and generation branches together.",
-        "D.1 · Fig. S5 / Table S3",
-      ),
+      el("h3", "guide-heading", "Train the conditioning and generation branches together."),
       grid(
         fig,
         column(
@@ -236,10 +228,7 @@
       "Exterior LPIPS ↓",
     ].map((n, i) => [n, rows[0][i + 2], rows[1][i + 2]]);
     return [
-      heading(
-        "Sample the whole trajectory while favoring the tail.",
-        "D.3 · Fig. S7 / Table S5",
-      ),
+      el("h3", "guide-heading", "Sample the whole trajectory while favoring the tail."),
       group("model", Object.entries(models)),
       grid(
         column(bars, legend, note("Time mixture · ρ = 0.8, β = 3.")),
@@ -324,10 +313,7 @@
       ),
     );
     return [
-      heading(
-        "Blend preservation into the last updates.",
-        "D.4 · Fig. S8 / Table S6",
-      ),
+      el("h3", "guide-heading", "Blend preservation into the last updates."),
       group(
         "ratio",
         data.blend.map((r) => [
@@ -363,7 +349,7 @@
       flow.append(lane);
     }
     return [
-      heading("Start with BF16 trainable weights.", "D.5 · Precision pilot"),
+      el("h3", "guide-heading", "Start with BF16 trainable weights."),
       flow,
       note(
         "In the Klein pilot, FP32 master weights with a BF16 forward pass produced smoother outputs with less fine detail.",
@@ -403,10 +389,7 @@
     });
     view.classList.add("guide-heat");
     return [
-      heading(
-        "Most pretrained weights stay at their initial values.",
-        "D.6 · Table S7",
-      ),
+      el("h3", "guide-heading", "Most pretrained weights stay at their initial values."),
       group("measure", [
         ["delta", "Relative change"],
         ["share", "Weights changed"],
