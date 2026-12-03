@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>document.documentElement.classList.add("managed-images");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f8fa" />
     <meta
@@ -13,87 +14,70 @@
     <meta property="og:title" content="TailSteer" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lyricccco.github.io/tailsteer/" />
-    <meta property="og:image" content="https://lyricccco.github.io/tailsteer/assets/readme/three-backbones.jpg" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:image" content="https://lyricccco.github.io/tailsteer/assets/ryze-dance-turn-10.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="854" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Ryze dance at turn 10 of skeleton-guided editing, with the FLUX.2 base model on the left and TailSteer on the right." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://lyricccco.github.io/tailsteer/assets/ryze-dance-turn-10.png" />
+    <meta name="twitter:image:alt" content="Ryze dance at turn 10 of skeleton-guided editing, with the FLUX.2 base model on the left and TailSteer on the right." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": "https://lyricccco.github.io/tailsteer/",
+        "name": "TailSteer",
+        "primaryImageOfPage": "https://lyricccco.github.io/tailsteer/assets/ryze-dance-turn-10.png"
+      }
+    </script>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="assets/caveat-brush.ttf"
-      as="font"
-      type="font/ttf"
-      crossorigin
-    />
-    <link rel="stylesheet" href="styles.css?v=30e12a95b97a" />
-    <link rel="stylesheet" href="results.css?v=558bba941be3" />
-    <link rel="stylesheet" href="drift.css?v=20ce9646921b" />
-    <script src="image-loader.js?v=e009925fe972" defer></script>
-    <script src="results.js?v=7f38d5a92ff7" defer></script>
-    <script src="drift.js?v=f81e0646d7a0" defer></script>
-    <script src="app.js?v=5bc64600517d" defer></script>
+    <link rel="stylesheet" href="styles.css?v=12c42ea1f589" />
+    <link rel="stylesheet" href="results.css?v=60fb90cb2387" />
+    <link rel="stylesheet" href="studies.css?v=e87f31aead80" />
+    <link rel="stylesheet" href="drift.css?v=f4d3b210a503" />
+    <link rel="stylesheet" href="guide.css?v=bb79c875e7ad" />
+    <script src="image-loader.js?v=854f0712b93a" data-originals="https://huggingface.co/datasets/Lyricccco/TailSteer-Results/resolve/7b44ca9a81f8e0f08d1ae32709d01490613565e3/originals/" defer></script>
+    <script src="preload.js?v=37bd285621b0" defer></script>
+    <script src="guide.js?v=883d9f162109" defer></script>
+    <script src="studies.js?v=6ef50e94813a" defer></script>
+    <script src="results.js?v=3307fb49c6c9" defer></script>
+    <script src="drift.js?v=f47c231f4168" defer></script>
+    <script src="app.js?v=05f6b015c35e" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="identity-card" aria-label="TailSteer project">
-      <a class="identity-brand" href="#home" aria-label="TailSteer overview">
-        <img src="assets/mark.svg" alt="" width="32" height="32" />
-        <span>Tail<span>Steer</span></span>
-      </a>
-      <p class="identity-tagline">
-        A final stage after SFT, RL or OPD for multi-turn persistent editing
-      </p>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="site-identity">
+          <a class="identity-brand" href="#home" aria-label="TailSteer overview">
+            <img src="assets/mark.svg" alt="" width="34" height="34" />
+            <span>Tail<span>Steer</span></span>
+          </a>
+          <p class="identity-tagline">
+            <span>A final training stage after SFT, RL or OPD</span>
+            <span>for multi-turn persistent editing</span>
+          </p>
+        </div>
+        <nav class="chapters" aria-label="Project chapters">
+          <a href="#home" class="active" aria-current="location">Overview</a>
+          <a href="#results">Results</a>
+          <a href="#motivation">Motivation</a>
+          <a href="#training">Framework</a>
+          <a href="#practice" aria-label="Training guide">
+            <span class="nav-full-label">Training guide</span><span class="nav-short-label">Guide</span>
+          </a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+      </div>
     </header>
-    <nav class="chapters" aria-label="Page chapters">
-      <a class="active" href="#home" aria-current="location"
-        ><span class="chapter-number">00</span><span>Overview</span
-        ><i aria-hidden="true"></i
-      ></a>
-      <a href="#results"
-        ><span class="chapter-number">01</span><span>Results</span
-        ><i aria-hidden="true"></i
-      ></a>
-      <a href="#motivation"
-        ><span class="chapter-number">02</span><span>Motivation</span
-        ><i aria-hidden="true"></i
-      ></a>
-      <a href="#training"
-        ><span class="chapter-number">03</span><span>Full framework</span
-        ><i aria-hidden="true"></i
-      ></a>
-      <a href="#practice"
-        ><span class="chapter-number">04</span
-        ><span>How to effectively<br />train TailSteer</span
-        ><i aria-hidden="true"></i
-      ></a>
-    </nav>
-    <button
-      class="mobile-menu"
-      aria-expanded="false"
-      aria-controls="mobile-navigation"
-      aria-label="Open chapter navigation"
-    >
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path
-          d="M4 7h16M4 12h16M4 17h16"
-          stroke="currentColor"
-          stroke-width="1.4"
-        />
-      </svg>
-    </button>
-    <nav
-      id="mobile-navigation"
-      class="mobile-navigation"
-      aria-label="Mobile chapters"
-      hidden
-    >
-      <a href="#home">Overview</a><a href="#results">Results</a
-      ><a href="#motivation">Motivation</a><a href="#training">Full framework</a
-      ><a href="#practice">How to effectively train TailSteer</a>
-    </nav>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section id="home" class="chapter hero" aria-labelledby="hero-title">
         <div class="hero-stage">
           <svg
             class="hero-trajectory"
-            viewBox="0 0 1200 612"
+            viewBox="-24 32 1200 636"
             role="group"
             aria-labelledby="hero-diagram-title hero-diagram-description"
           >
@@ -331,7 +315,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img src="assets/arxiv.svg" alt="" aria-hidden="true" />
+                <img data-home-icon="assets/arxiv.svg" alt="" aria-hidden="true" />
                 <span>Arxiv</span>
               </a>
               <a
@@ -340,7 +324,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img src="assets/github.svg" alt="" aria-hidden="true" />
+                <img data-home-icon="assets/github.svg" alt="" aria-hidden="true" />
                 <span>Code</span>
               </a>
               <a
@@ -350,7 +334,7 @@
                 rel="noopener noreferrer"
               >
                 <img
-                  src="assets/huggingface-dataset.svg"
+                  data-home-icon="assets/huggingface-dataset.svg"
                   alt=""
                   aria-hidden="true"
                 />
@@ -364,7 +348,7 @@
                   aria-expanded="false"
                   aria-controls="model-links"
                 >
-                  <img src="assets/huggingface.svg" alt="" aria-hidden="true" />
+                  <img data-home-icon="assets/huggingface.svg" alt="" aria-hidden="true" />
                   <span>Models after TailSteer</span>
                   <svg
                     class="resource-chevron"
@@ -387,7 +371,7 @@
                       rel="noopener noreferrer"
                     >
                       <img
-                        src="assets/model-flux.png"
+                        data-src="assets/model-flux.png"
                         alt=""
                         aria-hidden="true"
                       />
@@ -404,7 +388,7 @@
                       rel="noopener noreferrer"
                     >
                       <img
-                        src="assets/model-sensenova.png"
+                        data-src="assets/model-sensenova.png"
                         alt=""
                         aria-hidden="true"
                       />
@@ -421,7 +405,7 @@
                       rel="noopener noreferrer"
                     >
                       <img
-                        src="assets/model-qwen.jpeg"
+                        data-src="assets/model-qwen.webp"
                         alt=""
                         aria-hidden="true"
                       />
@@ -530,415 +514,202 @@
             </p>
           </div>
         </div>
-        <div class="hero-bottom">
-          <a href="#results" class="scroll-cue"
-            ><span class="scroll-icon">↓</span> SCROLL TO EXPLORE</a
-          >
-        </div>
       </section>
 
       <section
         id="results"
         class="chapter results"
-        aria-labelledby="results-title"
-        data-view="visuals"
-        data-lane="single"
+        aria-label="Results"
+        data-study-catalog="b648148a42e0"
+        data-view="generation"
       >
-        <header class="results-heading">
-          <div class="eyebrow">01 / RESULTS</div>
-          <h2 id="results-title">
-            <button
-              type="button"
-              class="result-claim"
-              data-results-view="capabilities"
-              aria-pressed="false"
-              aria-controls="results-capabilities"
-              aria-describedby="capability-claim-hint"
-            >
-              <span class="claim-label"
-                >Retain the base models' original generative and editing
-                capabilities.</span
-              ><span class="claim-arrow" aria-hidden="true">↗</span>
-              <span
-                id="capability-claim-hint"
-                class="claim-hint"
-                aria-hidden="true"
-                >Click to explore the evidence behind prior preservation.</span
-              >
-            </button>
-            <button
-              type="button"
-              class="result-claim result-claim-blue"
-              data-results-view="preservation"
-              aria-pressed="false"
-              aria-controls="results-preservation"
-              aria-describedby="preservation-claim-hint"
-            >
-              <span class="claim-label"
-                >Unlock long-horizon preservation that rivals—or even
-                surpasses—GPT-Image-2.5 Sunburst.</span
-              ><span class="claim-arrow" aria-hidden="true">↗</span>
-              <span
-                id="preservation-claim-hint"
-                class="claim-hint"
-                aria-hidden="true"
-                >Click to see how TailSteer compares with GPT-Image-2.5.</span
-              >
-            </button>
-          </h2>
-        </header>
-
-        <div id="results-stage" class="results-stage">
-          <div
-            id="results-visuals"
-            class="results-pane results-showcase"
-            data-results-pane="visuals"
-          >
-            <div
-              class="results-lane-tabs"
-              role="tablist"
-              aria-label="Input type"
-            >
-              <button role="tab" data-result-lane="single" aria-selected="true">
-                Single-input
-              </button>
-              <button role="tab" data-result-lane="multi" aria-selected="false">
-                Multi-input
-              </button>
+        <header class="rs-index" aria-label="Results modules">
+          <div class="rs-groups">
+            <div class="rs-group">
+              <h2><a href="#results-generation">Retain the base models' original generative and editing capabilities.</a></h2>
+              <nav aria-label="Generative and editing capabilities">
+                <a href="#results-generation" data-module-link="generation" aria-current="page">Text-to-image</a>
+                <a href="#results-single-turn" data-module-link="editing">Single-Turn Editing</a>
+              </nav>
             </div>
-            <div id="results-gallery" class="results-gallery" aria-live="off">
-              <p class="results-loading" role="status">Loading comparisons…</p>
+            <div class="rs-group rs-group-long">
+              <h2><a href="#results-visuals">Unlock long-horizon preservation that rivals—or even surpasses—GPT-Image-2.5 Sunburst.</a></h2>
+              <nav aria-label="Long-horizon preservation">
+                <a href="#results-visuals" data-module-link="visuals"><span>Multi-turn Editing <small>(Single/Multi Inputs)</small></span></a>
+                <a href="#results-preservation" data-module-link="preservation">Add &amp; Preserve Bench</a>
+                <a href="#results-workflows" data-module-link="workflows">Agentic workflow</a>
+              </nav>
             </div>
           </div>
-
-          <section
-            id="results-capabilities"
-            class="results-pane capability-pane"
-            data-results-pane="capabilities"
-            aria-label="Generative and editing capability retention"
-            hidden
-          >
-            <div class="evidence-toolbar">
-              <button
-                type="button"
-                data-results-view="visuals"
-                class="results-back"
-              >
-                ← Visual comparisons
-              </button>
+        </header>
+        <div id="results-stage" class="results-stage">
+          <section id="results-generation" class="results-pane rs-pane" data-results-pane="generation" aria-label="Text-to-image">
+            <div class="rs-module-bar">
+              <div class="rs-models" aria-label="Generation backbone" role="group"></div>
+              <a href="#results-capabilities" data-score-toggle="capabilities" aria-expanded="false" aria-controls="results-capabilities">Benchmark scores <span aria-hidden="true">↗</span></a>
             </div>
-            <div
-              class="evidence-mobile-tabs"
-              aria-label="Capability evidence panels"
-            >
-              <button
-                type="button"
-                data-evidence-panel="data"
-                aria-pressed="true"
-              >
-                Benchmarks
-              </button>
-              <button
-                type="button"
-                data-evidence-panel="images"
-                aria-pressed="false"
-              >
-                T2I pairs
-              </button>
+            <div class="rs-study-images">
+              <div id="rs-generation-pair" class="rs-generation-pair"></div>
+              <p id="rs-original-prompt" class="rs-generation-prompt" aria-live="polite" aria-atomic="true"></p>
             </div>
-            <div class="evidence-split capability-layout" data-panel="data">
-              <div class="evidence-data" id="capability-scores"></div>
-              <div
-                class="evidence-images"
-                id="capability-examples"
-                aria-label="Text-to-image comparisons"
-              ></div>
-            </div>
-            <p class="results-source-note evidence-footnote">
-              <span
-                >Selected image pairs use identical prompts and seeds. Click to
-                enlarge.</span
-              >
-            </p>
-            <p class="evidence-slogan">
-              The base model's original generation and editing strengths are
-              still there!
-            </p>
+            <div id="results-capabilities" class="rs-benchmarks" role="region" tabindex="0" aria-label="Text-to-image benchmark scores" hidden></div>
           </section>
-
-          <section
-            id="results-preservation"
-            class="results-pane preservation-pane"
-            data-results-pane="preservation"
-            aria-label="Add and Preserve benchmark"
-            hidden
-          >
-            <div class="evidence-toolbar">
-              <button
-                type="button"
-                data-results-view="visuals"
-                class="results-back"
-              >
-                ← Visual comparisons</button
-              ><span>Add &amp; Preserve · 100 images · 10 chained edits</span>
+          <section id="results-single-turn" class="results-pane rs-pane" data-results-pane="editing" aria-label="Single-Turn Editing" hidden>
+            <div class="rs-module-bar rs-edit-toolbar">
+              <div class="rs-models" aria-label="Single-turn backbone" role="group"></div>
+              <div id="rs-edit-modes" class="rs-modes" aria-label="Edit type" role="group">
+                <button type="button" data-edit-mode="local" aria-pressed="true">Local preservation</button>
+                <button type="button" data-edit-mode="global" aria-pressed="false">Global edits</button>
+              </div>
+              <label class="rs-select">Example <select id="rs-edit-case"></select></label>
+              <a href="#results-single-turn-scores" data-score-toggle="editingScores" aria-expanded="false" aria-controls="results-single-turn-scores">Benchmark scores <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="preservation-key">
-              <span>Add inside the box. Measure preservation outside it.</span>
+            <div class="rs-study-images">
+              <div id="rs-edit-body" class="rs-body" aria-busy="true"></div>
+              <p class="rs-edit-credit">Editing examples from <a href="https://huggingface.co/datasets/stepfun-ai/GEdit-Bench" target="_blank" rel="noopener noreferrer">GEdit Bench</a>.</p>
             </div>
-            <div
-              class="evidence-mobile-tabs"
-              aria-label="Preservation evidence panels"
-            >
-              <button
-                type="button"
-                data-evidence-panel="data"
-                aria-pressed="true"
-              >
-                Curves
-              </button>
-              <button
-                type="button"
-                data-evidence-panel="images"
-                aria-pressed="false"
-              >
-                Turn 10 examples
-              </button>
+            <div id="results-single-turn-scores" class="rs-benchmarks" role="region" tabindex="0" aria-label="Single-turn editing benchmark scores" hidden></div>
+          </section>
+          <section id="results-workflows" class="results-pane rs-pane" data-results-pane="workflows" aria-label="Agentic workflow" hidden>
+            <div class="rs-module-bar">
+              <div class="rs-models" aria-label="Agentic workflow backbone" role="group"></div>
             </div>
-            <div class="evidence-split preservation-layout" data-panel="data">
-              <div
-                class="evidence-data"
-                id="preservation-charts"
-                aria-label="PSNR, SSIM and LPIPS for all three backbones"
-              ></div>
-              <div
-                class="evidence-images"
-                id="preservation-examples"
-                aria-label="Preservation comparisons after ten turns"
-              ></div>
+            <div class="rs-flow-controls">
+              <label class="rs-select">Workflow <select id="rs-flow-case"></select></label>
+              <div class="rs-timeline">
+                <label for="rs-turn">Turn <b id="rs-turn-number">1</b><span id="rs-turn-total"></span></label>
+                <button type="button" data-turn-step="-1" aria-label="Previous turn">‹</button>
+                <input id="rs-turn" type="range" min="1" max="10" value="1" aria-label="Workflow turn">
+                <button type="button" data-turn-step="1" aria-label="Next turn">›</button>
+              </div>
             </div>
-            <div class="preservation-footer">
-              <div class="chart-legend" id="preservation-legend"></div>
-              <div class="preservation-links">
-                <button type="button" data-evidence-details="protocol">
-                  Protocol &amp; edit success ↗</button
-                ><button type="button" data-evidence-details="general">
-                  General multi-turn benchmarks ↗
+            <p id="rs-flow-status" role="status"></p>
+            <div id="rs-flow-body" class="rs-body" aria-busy="true"></div>
+          </section>
+          <section id="results-visuals" class="results-pane rs-pane rs-multi" data-results-pane="visuals" aria-label="Multi-turn Editing (Single/Multi Inputs)" hidden>
+            <div class="rs-module-bar">
+              <div class="rs-models" role="group" aria-label="Multi-turn backbone">
+                <button type="button" data-result-model="flux2" aria-pressed="true" aria-label="FLUX.2 [klein] Base 9B">
+                  <span class="rs-model-full">FLUX.2 [klein] Base 9B</span><span class="rs-model-short">FLUX.2 [klein]</span>
+                </button>
+                <button type="button" data-result-model="sensenova" aria-pressed="false" aria-label="SenseNova-U1.5-8B-MoT">
+                  <span class="rs-model-full">SenseNova-U1.5-8B-MoT</span><span class="rs-model-short">SenseNova-U1.5</span>
+                </button>
+                <button type="button" data-result-model="qwen" aria-pressed="false" aria-label="Qwen-Image-2.1">
+                  <span class="rs-model-full">Qwen-Image-2.1</span><span class="rs-model-short">Qwen-Image-2.1</span>
                 </button>
               </div>
             </div>
-            <p class="evidence-slogan">
-              And now, long-horizon preservation can now rival—and even
-              beat—GPT-Image-2.5 Sunburst!
-            </p>
+            <div id="results-gallery" class="results-gallery" aria-live="off">
+              <figure class="results-poster">
+                <img src="assets/ryze-dance-turn-10.png" alt="Ryze dance at turn 10 of skeleton-guided editing, with the FLUX.2 base model on the left and TailSteer on the right." width="854" height="640" loading="lazy" decoding="async" />
+                <figcaption>Ryze dance · Turn 10 · Base model (left) and TailSteer (right)</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section id="results-preservation" class="results-pane rs-pane rs-preserve" data-results-pane="preservation" aria-label="Add &amp; Preserve Bench" hidden>
+            <div class="rs-module-bar">
+              <div id="rs-preserve-models" class="rs-models" role="group" aria-label="Add &amp; Preserve backbone"></div>
+              <button type="button" class="rs-text-action" disabled data-evidence-details="protocol">Evaluation protocol ↗</button>
+            </div>
+            <div class="rs-ap-header">
+              <div>
+                <h3>Preservation outside the edit region</h3>
+                <p>One object added per turn · 97 matched image sequences · <span id="preservation-onset"></span></p>
+              </div>
+              <div id="preservation-legend" class="chart-legend" aria-label="Curve legend"></div>
+            </div>
+            <div id="preservation-charts" class="curve-row" aria-label="PSNR, SSIM and LPIPS across ten editing turns"></div>
+            <div id="preservation-scores" class="rs-ap-scores" tabindex="0" role="region" aria-label="Published Add and Preserve scores"></div>
+            <div class="rs-ap-example">
+              <h3 id="preservation-example-title"></h3>
+              <div id="preservation-examples"></div>
+            </div>
+            <button type="button" class="rs-text-action" disabled data-evidence-details="general">General multi-turn benchmarks ↗</button>
           </section>
         </div>
 
-        <div class="results-footer">
-          <div class="results-playback">
-            <button
-              id="results-play-toggle"
-              type="button"
-              aria-pressed="false"
-              aria-label="Play all comparisons"
-            >
-              <span aria-hidden="true">▶</span> Play all comparisons
-            </button>
-          </div>
-          <small class="results-enlarge-hint"
-            >(Click any result to enlarge)</small
-          >
-          <div class="results-model-switch" aria-label="Comparison backbone">
-            <button
-              class="model-arrow"
-              id="result-model-prev"
-              aria-label="Previous backbone"
-            >
-              ←
-            </button>
-            <div
-              class="result-model-tabs"
-              role="tablist"
-              aria-label="Backbones"
-            >
-              <button
-                role="tab"
-                data-result-model="flux2"
-                aria-selected="true"
-                aria-controls="results-stage"
-              >
-                FLUX.2 [klein] Base 9B
-              </button>
-              <button
-                role="tab"
-                data-result-model="sensenova"
-                aria-selected="false"
-                aria-controls="results-stage"
-                tabindex="-1"
-              >
-                SenseNova-U1.5-8B-MoT
-              </button>
-              <button
-                role="tab"
-                data-result-model="qwen"
-                aria-selected="false"
-                aria-controls="results-stage"
-                tabindex="-1"
-              >
-                Qwen-Image-2.1
-              </button>
-            </div>
-            <button
-              class="model-arrow"
-              id="result-model-next"
-              aria-label="Next backbone"
-            >
-              →
-            </button>
-          </div>
-        </div>
       </section>
 
 
       <section
         id="motivation"
         class="chapter motivation"
-        aria-labelledby="motivation-title"
+        aria-labelledby="motivation-heading"
       >
-        <div class="section-heading compact reveal">
-          <div class="eyebrow">02 / MOTIVATION</div>
-          <h2 id="motivation-title">
-            <span
-              >Fine-grained details are finalized near the trajectory
-              tail.</span
+        <h2 class="chapter-title" id="motivation-heading">Motivation</h2>
+        <header class="mot-story-head">
+          <div class="motivation-toolbar">
+            <div class="scene-tabs" role="tablist" aria-label="Motivation scenes">
+              <button id="tab-drift" class="selected" role="tab"
+                aria-selected="true" aria-controls="scene-drift" tabindex="0" data-scene="0">
+                Drift origination
+              </button>
+              <button id="tab-frequency" role="tab"
+                aria-selected="false" aria-controls="scene-frequency" tabindex="-1" data-scene="1">
+                Why trajectory tail
+              </button>
+              <button id="tab-curation" role="tab"
+                aria-selected="false" aria-controls="scene-curation" tabindex="-1" data-scene="2">
+                Training target
+              </button>
+              <button id="tab-terminal" role="tab"
+                aria-selected="false" aria-controls="scene-terminal" tabindex="-1" data-scene="3">
+                One-step terminal intervention
+              </button>
+            </div>
+            <button
+              class="icon-button"
+              id="carousel-play"
+              aria-label="Pause motivation autoplay"
+              aria-pressed="false"
             >
-            <span class="motivation-thesis-tail"
-              >Residual drift can still be corrected there, while preserving
-              earlier dynamics.</span
-            >
-          </h2>
-        </div>
-        <div class="motivation-toolbar">
-          <div class="scene-tabs" role="tablist" aria-label="Motivation scenes">
-            <button id="tab-drift" class="selected" role="tab"
-              aria-selected="true" aria-controls="scene-drift" tabindex="0" data-scene="0">
-              <span>01</span> Why the multi-turn drift?
-            </button>
-            <button id="tab-frequency" role="tab"
-              aria-selected="false" aria-controls="scene-frequency" tabindex="-1" data-scene="1">
-              <span>02</span> Why the tail?
-            </button>
-            <button id="tab-curation" role="tab"
-              aria-selected="false" aria-controls="scene-curation" tabindex="-1" data-scene="2">
-              <span>03</span> Where’s the target?
-            </button>
-            <button id="tab-terminal" role="tab"
-              aria-selected="false" aria-controls="scene-terminal" tabindex="-1" data-scene="3">
-              <span>04</span> Why more than one-last step correction?
+              Ⅱ
             </button>
           </div>
-          <button
-            class="icon-button"
-            id="carousel-play"
-            aria-label="Pause motivation autoplay"
-            aria-pressed="false"
-          >
-            Ⅱ
-          </button>
-        </div>
+        </header>
+        <h3 id="motivation-title">Multi-turn drift originates from the trajectory-level train-test gap.</h3>
         <div class="motivation-stage">
-          <article id="scene-drift" class="scene drift active" role="tabpanel" aria-labelledby="tab-drift">
-            <header class="scene-header drift-heading">
-              <h3 id="drift-title">
-                <span>Small prediction errors. A changing input distribution.</span>
-                <span>Each new edit inherits what the last one left behind.</span>
-              </h3>
-            </header>
+          <article id="scene-drift" data-heading="Multi-turn drift originates from the trajectory-level train-test gap." class="scene drift active" role="tabpanel" aria-labelledby="tab-drift">
             <div class="drift-phases" role="group" aria-label="Drift explanation stages">
               <button type="button" data-drift-phase="0" aria-pressed="true">
-                <span>01</span> Prediction error
+                Prediction errors cause inference trajectories to deviate from training trajectories.
               </button>
               <button type="button" data-drift-phase="1" aria-pressed="false">
-                <span>02</span> Exposure bias
-              </button>
-              <button type="button" data-drift-phase="2" aria-pressed="false">
-                <span>03</span> Across turns
+                Residual drifts accumulate across turns.
               </button>
             </div>
             <div class="drift-viewport" tabindex="0" aria-label="Animated flow diagram; scroll horizontally on small screens">
               <svg class="drift-canvas" viewBox="0 0 1120 480" role="img" aria-labelledby="drift-diagram-title drift-diagram-description">
                 <title id="drift-diagram-title">How sampling errors can become multi-turn drift</title>
                 <desc id="drift-diagram-description">
-                  First, a purple model rollout departs from a gray reference flow as
-                  imperfect velocity predictions change subsequent states. Second,
-                  noisy training interpolations are contrasted with states generated
-                  by the model at inference. These distributions can differ when the
-                  learned flow is imperfect. Finally, three editing turns show each
-                  output becoming the next turn's source condition, while each turn
-                  samples fresh noise. Residual preservation errors can therefore
-                  carry across edits. This is a qualitative schematic, not measured
-                  coordinates or a claim that errors always increase at every step.
+                  A purple model rollout departs from a gray reference trajectory
+                  as velocity prediction errors change the sampled states. Across
+                  three editing turns, each output becomes the next source image.
+                  Residual errors can carry forward even as each turn samples
+                  fresh noise. The paths are schematic.
                 </desc>
               </svg>
             </div>
-            <p class="drift-swipe">Swipe to explore the diagram ↔</p>
-            <div class="drift-caption">
-              <div aria-live="polite" aria-atomic="true">
-                <h4 id="drift-caption-title">One imperfect update changes the next state.</h4>
-                <p id="drift-caption-body">Prediction errors can propagate as every step uses the state reached by the previous one.</p>
-              </div>
-              <div id="drift-equation" class="drift-equation" aria-label="Illustrative update equation">
-                x<sub>k+1</sub> = x<sub>k</sub> + Δt · v<sub>θ</sub>(x<sub>k</sub>, t<sub>k</sub>, c)
-              </div>
-            </div>
             <div class="drift-controls">
-              <input id="drift-seek" type="range" min="0" max="38" step="0.05" value="0" aria-label="Drift animation progress" />
+              <input id="drift-seek" type="range" min="0" max="25" step="0.05" value="0" aria-label="Drift animation progress" />
               <output id="drift-progress" class="drift-progress" aria-hidden="true">Denoising step 0 / 50</output>
             </div>
-            <div class="drift-footer">
-              <details class="drift-notes">
-                <summary>About this schematic &amp; references</summary>
-                <p>
-                  Flow matching commonly learns velocities on noisy interpolations;
-                  inference integrates a learned field on its own evolving states.
-                  With imperfect predictions, the resulting state distribution can
-                  shift. This train–test gap can amplify error; it is not an
-                  unavoidable limitation of an exact flow.
-                  <a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener noreferrer">Flow Matching ↗</a>
-                  <a href="https://proceedings.mlr.press/v202/ning23a.html" target="_blank" rel="noopener noreferrer">Exposure bias in diffusion sampling ↗</a>
-                </p>
-                <p>
-                  Paths and distances are illustrative, not measurements. The reference
-                  denotes an idealized flow under the same conditioning, not a unique
-                  image dictated by the prompt. Error need not grow at every step:
-                  our <button type="button" class="drift-inline-link" data-drift-next>measured trajectory analysis</button> shows
-                  preservation error decreasing yet remaining nonzero at the endpoint.
-                  Near the tail, fine details are finalized and fewer updates remain
-                  to correct residual errors. Standard pretraining alone does not
-                  explicitly correct every state visited by its own sampler.
-                </p>
-              </details>
-              <button class="drift-next" type="button" data-drift-next>So, why steer the tail? ↗</button>
-            </div>
+            <p class="drift-sources">More details: <a href="https://arxiv.org/abs/2210.02747" target="_blank" rel="noopener noreferrer">Flow matching</a> · <a href="https://proceedings.mlr.press/v202/ning23a.html" target="_blank" rel="noopener noreferrer">Exposure bias</a></p>
           </article>
           <article
-            id="scene-frequency"
+            id="scene-frequency" data-heading="Trajectory tail remains correctable."
             class="scene"
             hidden
             role="tabpanel"
             aria-labelledby="tab-frequency"
           >
-            <div class="scene-header">
-              <div>
-                <h3>
-                  Structure stabilizes early.<br />
-                  Fine details emerge late, while errors remain correctable.
-                </h3>
-              </div>
-            </div>
+            <p class="frequency-caption">Low-frequency content is recovered early, whereas high-frequency details are refined primarily near the tail.</p>
             <div class="frequency-layout">
               <div class="frequency-chart">
                 <div class="chart-label">
-                  Similarity to the source <span>higher is better ↑</span>
+                  Source similarity ↑
                 </div>
                 <svg
                   id="frequency-svg"
@@ -952,7 +723,7 @@
                         id="frequency-clip"
                         x="42"
                         y="0"
-                        width="344"
+                        width="0"
                         height="226"
                       />
                     </clipPath>
@@ -1002,25 +773,20 @@
                 <div class="frequency-images">
                   <figure>
                     <span class="image-label"
-                      >DENOISING STATE <b id="frequency-step">43</b></span
+                      >Denoising state <b id="frequency-step">—</b></span
                     ><img
                       id="frequency-state"
-                      loading="lazy"
-                      src="assets/frequency/24efb1dfb279/state-043.webp"
-                      alt="Actual decoded trajectory state after step 43"
+                      width="768" height="768" decoding="async"
+                      alt="Decoded denoising state"
                     />
-                    <figcaption id="frequency-state-note">
-                      Actual cached state
-                    </figcaption>
                   </figure>
                   <figure>
-                    <span class="image-label">FULL-IMAGE MAE VS. SOURCE</span>
+                    <span class="image-label">Pixel error · MAE 0–0.5</span>
                     <div class="frequency-error-frame">
                       <img
                         id="frequency-error"
-                        loading="lazy"
-                        src="assets/frequency/24efb1dfb279/error-043.webp"
-                        alt="Pixel error heatmap at step 43, highlighting an illustrative non-edit area above the flowerpot"
+                        width="512" height="512" decoding="async"
+                        alt="Pixel error heatmap with the measured region outlined"
                       />
                       <svg
                         id="frequency-region-overlay"
@@ -1037,9 +803,6 @@
                         />
                       </svg>
                     </div>
-                    <figcaption id="frequency-error-note">
-                      Full-image MAE · scale 0–0.5
-                    </figcaption>
                   </figure>
                 </div>
               </div>
@@ -1051,7 +814,7 @@
                       >Non-edit region · MSE</span
                     >
                     <span
-                      >lower is better ↓ <b id="frequency-mse-value">—</b></span
+                      >↓ <b id="frequency-mse-value">—</b></span
                     >
                   </div>
                   <svg
@@ -1133,7 +896,7 @@
                       </clipPath>
                     </defs>
                     <text x="40" y="17" class="svg-small">
-                      TAIL CLOSE-UP · STEPS 48–50
+                      Steps 48–50
                     </text>
                     <g id="mse-tail-grid"></g>
                     <path
@@ -1165,8 +928,7 @@
                         class="residual-arrowhead"
                       />
                       <text x="222" y="65" class="residual-note">
-                        <tspan x="222">Steer the tail to correct</tspan>
-                        <tspan x="222" dy="26">this residual error.</tspan>
+                        Residual error
                       </text>
                     </g>
                   </svg>
@@ -1198,38 +960,29 @@
             </div>
             <div class="scene-control">
               <span
-                >Step <strong id="frequency-progress-label">43</strong> /
-                50</span
-              ><input
+                >Step <strong id="frequency-progress-label">—</strong> /
+                50</span>
+              <button id="frequency-retry" class="small-button" type="button" hidden>Retry loading animation</button>
+              <input
                 id="frequency-progress"
                 type="range"
                 min="0"
                 max="50"
                 step="1"
                 disabled
-                value="43"
+                value="0"
                 aria-label="Denoising step"
               />
             </div>
-            <p class="evidence-slogan" id="frequency-takeaway">
-              Trajectory tail is the place where fine-grained details are
-              finalized and residual preservation errors remain correctable.
-            </p>
           </article>
           <article
-            id="scene-curation"
+            id="scene-curation" data-heading="Preservation-aware trajectory endpoints."
             class="scene"
             role="tabpanel"
             aria-labelledby="tab-curation"
             hidden
           >
             <div class="scene-header">
-              <div>
-                <h3>
-                  Editing comes from the base model.<br />
-                  Preservation comes from the source image.
-                </h3>
-              </div>
               <div class="curation-controls">
                 <div class="segmented" aria-label="Edit type">
                   <button
@@ -1256,7 +1009,7 @@
             <div class="curation-flow" id="curation-flow" style="--curation-aspect-ratio: 0.75">
               <figure class="curation-card" data-curation-image="source">
                 <div class="curation-image-heading">
-                  <span class="image-label">01 / SOURCE</span>
+                  <span class="image-label">Source</span>
                   <button
                     type="button"
                     class="curation-reference curation-symbol"
@@ -1271,18 +1024,18 @@
                     id="curation-source"
                     loading="lazy"
                     width="960" height="1280"
-                    src="assets/curation-source.webp?v=3bea7e3cf939"
+                    data-src="assets/curation-source.webp?v=3bea7e3cf939"
                     alt="Source image: a boy wearing black in front of a cathedral"
                   /><canvas id="source-mask-canvas" aria-hidden="true"></canvas>
                 </div>
                 <figcaption id="source-label">
                   <i class="legend-dot green"></i
-                  ><span class="mask-symbol">M</span> · Content to preserve
+                  ><span class="mask-symbol">M</span> · Preserved region
                 </figcaption>
               </figure>
               <div class="flow-arrow frozen-model">
                 <div class="curation-prompt">
-                  <span>INSTRUCTION</span>
+                  <span>Prompt</span>
                   <span id="curation-prompt"
                     >Change the handsome boy's black clothing to red.</span
                   >
@@ -1295,7 +1048,7 @@
                     <path d="M1 6h15m-4-4 4 4-4 4" />
                   </svg>
                   <img
-                    src="assets/frozen-base-model.png"
+                    data-src="assets/frozen-base-model.png"
                     alt=""
                     width="64"
                     height="48"
@@ -1309,7 +1062,7 @@
               </div>
               <figure class="curation-card" data-curation-image="edit">
                 <div class="curation-image-heading">
-                  <span class="image-label">02 / BASE RESULT</span>
+                  <span class="image-label">Base edit</span>
                   <button
                     type="button"
                     class="curation-reference curation-symbol"
@@ -1324,17 +1077,17 @@
                     id="curation-generated"
                     loading="lazy"
                     width="960" height="1280"
-                    src="assets/curation-generated.webp?v=45815ad9138d"
+                    data-src="assets/curation-generated.webp?v=45815ad9138d"
                     alt="The frozen base model changes the central boy's black clothing to red"
                   /><canvas id="edit-mask-canvas" aria-hidden="true"></canvas>
                 </div>
                 <figcaption id="base-label">
                   <i class="legend-dot blue"></i
-                  ><span class="mask-symbol">1 − M</span> · The model’s own edit
+                  ><span class="mask-symbol">1 − M</span> · Edited region
                 </figcaption>
               </figure>
               <div class="flow-arrow combine-arrow">
-                <span>→</span><small>COMPOSE</small>
+                <span>→</span><small></small>
               </div>
               <figure
                 class="curation-card target-card"
@@ -1342,7 +1095,7 @@
               >
                 <div class="curation-image-heading">
                   <span class="image-label"
-                    >03 / PRESERVATION-AWARE TARGET</span
+                    >Training target</span
                   >
                   <button
                     type="button"
@@ -1370,7 +1123,7 @@
                 <img
                   id="identity-target"
                   loading="lazy"
-                  src="assets/identity-source.webp"
+                  data-src="assets/identity-source.webp"
                   alt=""
                   hidden
                 />
@@ -1378,376 +1131,152 @@
             </div>
             <div class="equation-line">
               <span id="curation-equation" class="curation-equation">
-                <button
-                  type="button"
-                  class="curation-reference equation-term"
-                  data-curation-part="target"
-                  aria-label="Target: the complete endpoint"
-                >
-                  <span>x<sub>target</sub></span
-                  ><small>Complete endpoint</small>
-                </button>
-                <span class="equation-operator">=</span>
-                <button
-                  type="button"
-                  class="curation-reference equation-term"
-                  data-curation-part="source"
-                  aria-label="Source term: preserve the source pixels selected by M"
-                >
-                  <span
-                    ><span id="equation-source-mask">M ⊙ </span>x<sub
-                      >source</sub
-                    ></span
+                <span class="equation-group">
+                  <button
+                    type="button"
+                    class="curation-reference equation-term"
+                    data-curation-part="target"
+                    aria-label="Target: the complete endpoint"
                   >
-                  <small id="equation-source-meaning"
-                    >Preserved source pixels</small
+                    <span>x<sub>target</sub></span
+                    >
+                  </button>
+                  <span class="equation-operator">=</span>
+                  <button
+                    type="button"
+                    class="curation-reference equation-term"
+                    data-curation-part="source"
+                    aria-label="Source term: preserve the source pixels selected by M"
                   >
-                </button>
-                <span id="equation-plus" class="equation-operator">+</span>
-                <button
-                  type="button"
-                  id="equation-edit-term"
-                  class="curation-reference equation-term"
-                  data-curation-part="edit"
-                  aria-label="Base term: retain the generated edit selected by one minus M"
-                >
-                  <span>(1 − M) ⊙ x<sub>base</sub></span
-                  ><small>Generated edit pixels</small>
-                </button>
-              </span>
-              <span class="curation-equation-notes">
-                <span id="curation-equation-note"
-                  >M selects what stays. <br />1 − M selects the edit.</span
-                >
-                <a
-                  class="curation-profile-link"
-                  href="https://cecret3350.github.io/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >Explore the handsome boy <span aria-hidden="true">↗</span></a>
+                    <span
+                      ><span id="equation-source-mask">M ⊙ </span>x<sub
+                        >source</sub
+                      ></span
+                    >
+                  </button>
+                </span>
+                <span class="equation-group" id="equation-correction">
+                  <span id="equation-plus" class="equation-operator">+</span>
+                  <button
+                    type="button"
+                    id="equation-edit-term"
+                    class="curation-reference equation-term"
+                    data-curation-part="edit"
+                    aria-label="Base term: retain the generated edit selected by one minus M"
+                  >
+                    <span>(1 − M) ⊙ x<sub>base</sub></span
+                    >
+                  </button>
+                </span>
               </span>
             </div>
           </article>
           <article
-            id="scene-terminal"
+            id="scene-terminal" data-heading="A last-step switch reduces multi-turn drift."
             class="scene"
             role="tabpanel"
             aria-labelledby="tab-terminal"
             hidden
           >
-            <div class="scene-header">
-              <div>
-                <h3>
-                  One-step correction reduces drift.<br />
-                  But one-step training can disrupt the prior.
-                </h3>
-              </div>
-              <button
-                class="icon-button"
-                id="terminal-replay"
-                type="button"
-                aria-label="Replay the terminal intervention explanation"
-                title="Replay explanation"
-              >
-                ↻
-              </button>
+            <div class="terminal-protocol">
+              <figure class="terminal-train" aria-labelledby="terminal-training-title">
+                <figcaption class="terminal-panel-heading">
+                  <h3 id="terminal-training-title">Training</h3>
+                  <button type="button" id="terminal-target-link">Training target ↖</button>
+                  <button type="button" id="terminal-replay" class="icon-button" aria-label="Replay final-step supervision" title="Replay final-step supervision">↻</button>
+                </figcaption>
+                <svg class="terminal-training-diagram" viewBox="0 0 420 132" role="img" aria-labelledby="terminal-train-title terminal-train-desc">
+                  <title id="terminal-train-title">Only denoising step 50 is trained</title>
+                  <desc id="terminal-train-desc">Steps 1 through 49 run with frozen base weights. The cached state enters step 50. Only the final velocity prediction receives the loss from the preservation-aware target velocity.</desc>
+                  <defs>
+                    <marker id="terminal-forward-arrow" viewBox="0 0 7 8" refX="6" refY="4" markerWidth="5" markerHeight="6" orient="auto">
+                      <path d="m1 1 4.5 3L1 7" fill="none" stroke="#718298" stroke-width="1.25"/>
+                    </marker>
+                    <marker id="terminal-loss-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="m1 1 5 3-5 3" fill="none" stroke="#a45d32" stroke-width="1.5"/>
+                    </marker>
+                    <symbol id="terminal-inference-chain" viewBox="0 0 184 32">
+                      <g class="schedule-early">
+                        <rect x="2" y="3" width="29" height="25" rx="4"/>
+                        <rect x="64" y="3" width="29" height="25" rx="4"/>
+                        <text x="16.5" y="20">1</text><text x="78.5" y="20">49</text>
+                        <circle cx="42" cy="15.5" r="1.5"/><circle cx="48" cy="15.5" r="1.5"/><circle cx="54" cy="15.5" r="1.5"/>
+                      </g>
+                      <path class="schedule-connection" d="M96 15.5h15m-4-3.5 4 3.5-4 3.5"/>
+                      <g class="schedule-final">
+                        <rect x="116" y="3" width="29" height="25" rx="4"/><text x="130.5" y="20">50</text>
+                      </g>
+                      <path class="schedule-connection" d="M149 15.5h25m-5-4.5 5 4.5-5 4.5"/>
+                    </symbol>
+                  </defs>
+                  <g class="frozen-bracket" fill="none" stroke="#8293a4" stroke-width="1.25">
+                    <path d="M14 31v-6h36m51 0h36v6"/>
+                    <rect x="55" y="20" width="8" height="7" rx="1.4"/><path d="M56.5 20v-2.2a2.5 2.5 0 0 1 5 0V20"/>
+                  </g>
+                  <text x="68" y="27" class="term-note">Frozen</text>
+                  <g class="schedule-early">
+                    <rect x="14" y="40" width="35" height="30" rx="5"/>
+                    <rect x="102" y="40" width="35" height="30" rx="5"/>
+                    <text x="31.5" y="60">1</text><text x="119.5" y="60">49</text>
+                    <circle cx="68" cy="55" r="1.7"/><circle cx="76" cy="55" r="1.7"/><circle cx="84" cy="55" r="1.7"/>
+                  </g>
+                  <path class="schedule-connection" d="M140 55h66" marker-end="url(#terminal-forward-arrow)"/>
+                  <circle cx="170" cy="55" r="4" fill="#f8fafc" stroke="#718298" stroke-width="1.5"/>
+                  <text class="term-math" x="170" y="83" text-anchor="middle">x₄₉</text>
+                  <g class="schedule-final">
+                    <rect x="212" y="38" width="44" height="34" rx="5"/>
+                    <text x="234" y="60">50</text>
+                  </g>
+                  <path class="schedule-connection" d="M260 55h35" marker-end="url(#terminal-forward-arrow)"/>
+                  <text class="term-math" x="300" y="60">v<tspan dy="3" font-size="11">θ</tspan></text>
+                  <circle cx="274" cy="92" r="7" fill="none" stroke="#536c84" stroke-width="1.3"/>
+                  <circle cx="274" cy="92" r="2.6" fill="#536c84"/>
+                  <text class="term-math" x="300" y="97">v<tspan dy="3" font-size="11">τ</tspan></text>
+                  <path class="schedule-connection" d="M319 55h9l22 16M284 92h11m24 0h9l22-16"/>
+                  <text class="term-loss" x="356" y="79">Loss</text>
+                  <path id="terminal-gradient" d="M370 86v27q0 4-4 4H238q-4 0-4-4V77" fill="none" stroke="#a45d32" stroke-width="1.65" stroke-dasharray="3 3" marker-end="url(#terminal-loss-arrow)"/>
+                  <circle id="terminal-gradient-dot" r="3" fill="#a45d32" opacity="0"/>
+                </svg>
+              </figure>
+              <section class="terminal-inference" aria-labelledby="terminal-inference-title">
+                <header class="terminal-panel-heading">
+                  <h3 id="terminal-inference-title">Inference</h3>
+                  <div class="terminal-weights"><span>Base weights</span><span>Tuned weights</span></div>
+                </header>
+                <dl class="terminal-runs">
+                  <div><dt>Base model</dt><dd><svg data-run="base" viewBox="0 0 184 32" role="img" aria-label="Inference with base weights for steps 1 through 50"><use href="#terminal-inference-chain"/></svg></dd></div>
+                  <div><dt>Last-step switch</dt><dd><svg data-run="switch" viewBox="0 0 184 32" role="img" aria-label="Inference with base weights for steps 1 through 49 and terminal-tuned weights for step 50"><use href="#terminal-inference-chain"/></svg></dd></div>
+                  <div><dt>Terminal-tuned model</dt><dd><svg data-run="all" viewBox="0 0 184 32" role="img" aria-label="Inference with terminal-tuned weights for all 50 steps"><use href="#terminal-inference-chain"/></svg></dd></div>
+                </dl>
+              </section>
             </div>
-            <div class="terminal-setup">
-              <button
-                type="button"
-                class="terminal-target-link"
-                id="terminal-target-link"
-                aria-label="Revisit how the preservation-aware training target is constructed in scene 03"
-              >
-                <span class="eyebrow">FROM 03 · OUR TRAINING TARGET ↖</span>
-                <span class="terminal-target-equation">
-                  <span>x<sub>target</sub> =</span>
-                  <span
-                    ><span class="green-text">M ⊙ x<sub>source</sub></span> +
-                    <span class="blue-text"
-                      >(1 − M) ⊙ x<sub>base</sub></span
-                    ></span
-                  >
-                </span>
-                <small>Keep the model’s edit. Restore the rest.</small>
-              </button>
-              <span class="terminal-supervision-arrow" aria-hidden="true"
-                >→</span
-              >
-              <svg
-                class="terminal-training-diagram"
-                viewBox="0 0 560 115"
-                role="img"
-                aria-label="Training: supervise only step 50, from the cached base state at step 49 toward the target constructed in scene 03. Earlier steps have no training objective."
-              >
-                <path
-                  d="M22 58 C150 88 285 84 380 56 L520 24"
-                  fill="none"
-                  stroke="#cbd0d7"
-                  stroke-width="3"
-                />
-                <circle
-                  cx="22"
-                  cy="58"
-                  r="4"
-                  fill="white"
-                  stroke="#9aa3af"
-                  stroke-width="2"
-                />
-                <circle
-                  cx="380"
-                  cy="56"
-                  r="5"
-                  fill="white"
-                  stroke="#9aa3af"
-                  stroke-width="2"
-                />
-                <circle
-                  cx="520"
-                  cy="24"
-                  r="5"
-                  fill="white"
-                  stroke="#9aa3af"
-                  stroke-width="2"
-                />
-                <path
-                  id="terminal-final-update"
-                  d="M380 56 L520 85"
-                  fill="none"
-                  stroke="#315b9c"
-                  stroke-width="3"
-                  pathLength="1"
-                />
-                <circle
-                  cx="520"
-                  cy="85"
-                  r="5"
-                  fill="white"
-                  stroke="#315b9c"
-                  stroke-width="2"
-                />
-                <circle
-                  id="terminal-train-dot"
-                  cx="380"
-                  cy="56"
-                  r="4"
-                  fill="#315b9c"
-                />
-                <text x="22" y="36" class="svg-small">BASE ROLLOUT</text>
-                <text x="380" y="38" text-anchor="middle" class="svg-small">
-                  Cached step 49
-                </text>
-                <text x="180" y="105" text-anchor="middle" class="svg-small">
-                  Steps 1–49: no training objective
-                </text>
-                <text
-                  x="445"
-                  y="63"
-                  text-anchor="middle"
-                  class="terminal-train-label"
-                >
-                  Train step 50
-                </text>
-                <text x="520" y="10" text-anchor="middle" class="terminal-math">
-                  x
-                  <tspan baseline-shift="sub" font-size="9">base</tspan>
-                </text>
-                <text
-                  x="520"
-                  y="107"
-                  text-anchor="middle"
-                  class="terminal-math"
-                >
-                  x
-                  <tspan baseline-shift="sub" font-size="9">target</tspan>
-                </text>
-              </svg>
-            </div>
-            <div class="terminal-evidence-wrap">
-              <table
-                class="terminal-evidence"
-                aria-label="Paper Figure 2: terminal-only fine-tuning under three inference schedules"
-              >
-                <colgroup>
-                  <col class="terminal-schedule-col" />
-                  <col span="4" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">INFERENCE · 50 STEPS / EDIT</th>
-                    <th scope="col">After 5 turns</th>
-                    <th scope="col">After 10</th>
-                    <th scope="col">After 15</th>
-                    <th scope="col">After 20</th>
-                  </tr>
-                </thead>
-                <tbody id="terminal-grid">
-                  <tr class="terminal-row" data-terminal="base">
-                    <th scope="row">
-                      <strong>Base model</strong
-                      ><span class="terminal-schedule">All 50 steps</span
-                      ><small class="terminal-verdict">Drift accumulates</small>
-                    </th>
-                  </tr>
-                  <tr class="terminal-row" data-terminal="switch">
-                    <th scope="row">
-                      <strong>Switch models</strong
-                      ><span class="terminal-schedule"
-                        >Base 1–49 → Fine-tuned 50</span
-                      ><small class="terminal-verdict"
-                        >Better preservation · two models</small
-                      >
-                    </th>
-                  </tr>
-                  <tr class="terminal-row" data-terminal="all">
-                    <th scope="row">
-                      <strong>Terminal-tuned model</strong
-                      ><span class="terminal-schedule">All 50 steps</span
-                      ><small class="terminal-verdict"
-                        >Desaturation &amp; detail loss</small
-                      >
-                    </th>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="terminal-cause">
-              <span class="terminal-cause-symbol" aria-hidden="true">↶</span
-              ><span
-                ><strong>Shared weights across steps</strong> → last-step
-                training can disturb earlier dynamics.</span
-              >
-            </p>
-            <div class="terminal-extension">
-              <div class="terminal-extension-title">
-                <span class="eyebrow">THEREFORE</span><strong>TailSteer</strong
-                ><small>One model. Every step.</small>
-              </div>
-              <svg
-                id="terminal-tailsteer"
-                viewBox="0 0 720 115"
-                role="img"
-                aria-label="TailSteer trains early dynamics to match the base model and spreads correction across multiple tail steps toward the same preservation-aware target. One trained model runs every step."
-              >
-                <rect
-                  id="terminal-prior-region"
-                  x="30"
-                  y="34"
-                  width="390"
-                  height="61"
-                  rx="5"
-                  fill="#f0f1f3"
-                />
-                <rect
-                  id="terminal-tail-region"
-                  x="420"
-                  y="34"
-                  width="210"
-                  height="61"
-                  rx="5"
-                  fill="#eaf0f9"
-                />
-                <text x="40" y="21" class="terminal-region-label">
-                  Retain the learned prior
-                </text>
-                <text x="420" y="21" class="terminal-region-label blue">
-                  Steer across the tail
-                </text>
-                <path
-                  id="terminal-base-path"
-                  fill="none"
-                  stroke="#cbd0d7"
-                  stroke-width="3"
-                />
-                <path
-                  id="terminal-refined-path"
-                  fill="none"
-                  stroke="#315b9c"
-                  stroke-width="3"
-                />
-                <g
-                  id="terminal-tail-steps"
-                  fill="white"
-                  stroke="#315b9c"
-                  stroke-width="1.5"
-                >
-                  <circle r="3" />
-                  <circle r="3" />
-                  <circle r="3" />
-                  <circle r="3" />
-                </g>
-                <path
-                  id="terminal-onset"
-                  d="M0 -7 L6 5 L-6 5Z"
-                  fill="#cc7033"
-                />
-                <circle
-                  cx="630"
-                  cy="75"
-                  r="5"
-                  fill="white"
-                  stroke="#315b9c"
-                  stroke-width="2"
-                />
-                <text x="646" y="80" class="terminal-math">
-                  x
-                  <tspan baseline-shift="sub" font-size="10">target</tspan>
-                </text>
-                <circle id="terminal-model-dot" r="4" fill="#315b9c" />
-                <text
-                  x="420"
-                  y="110"
-                  text-anchor="middle"
-                  class="svg-small"
-                  id="terminal-onset-label"
-                >
-                  Steering onset
-                </text>
-              </svg>
-              <a
-                href="#training"
-                class="terminal-training-link"
-                aria-label="Explore the full TailSteer framework"
-                >Full framework <span>↗</span></a
-              >
+            <table id="terminal-grid" class="terminal-results" aria-label="FLUX.2 [klein] Base 9B outputs by edit turn and inference method">
+              <colgroup><col class="turn-column"/><col/><col/><col/></colgroup>
+              <thead><tr>
+                <th scope="col">Turn</th>
+                <th scope="col" data-method="base">Base model</th>
+                <th scope="col" data-method="switch">Last-step switch</th>
+                <th scope="col" data-method="all">Terminal-tuned model</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+            <p id="terminal-status" role="status"></p>
+            <div class="terminal-conclusion">
+              <p>Denoising steps share weights, so tuning the last step can change earlier predictions.
+                Preserving the base trajectory then requires switching models at the final step, leaving just one update to correct drift.
+                <strong>TailSteer</strong> trains one model to match the base dynamics early and gradually restore detail in unedited regions over the final steps.</p>
+              <a class="terminal-framework-link" href="#training">Full framework <span aria-hidden="true">↓</span></a>
             </div>
           </article>
-        </div>
-        <div class="carousel-bottom">
-          <span class="micro" id="scene-count">01 / 04</span>
-          <div class="carousel-progress">
-            <span id="carousel-progress"></span>
-          </div>
-          <div class="carousel-arrows">
-            <button
-              class="icon-button"
-              id="scene-prev"
-              aria-label="Previous motivation scene"
-            >
-              ←</button
-            ><button
-              class="icon-button"
-              id="scene-next"
-              aria-label="Next motivation scene"
-            >
-              →
-            </button>
-          </div>
         </div>
       </section>
 
       <section
         id="training"
         class="chapter training"
-        aria-labelledby="training-title"
+        aria-labelledby="framework-heading"
       >
-        <div class="section-heading compact reveal">
-          <div class="eyebrow">03 / FULL FRAMEWORK</div>
-          <h2 id="training-title">
-            <span>Same beginning.</span>
-            <span class="blue-text">A better tail.</span>
-          </h2>
-        </div>
+        <h2 class="chapter-title" id="framework-heading">Framework</h2>
         <div class="training-story reveal">
           <div class="training-toolbar">
             <div
@@ -2121,25 +1650,6 @@
             ><span><i class="legend-square"></i>Sampled step</span
             ><span><i class="legend-triangle"></i>Steering onset</span>
           </div>
-          <div class="training-description">
-            <div>
-              <span class="eyebrow" id="training-phase-label"
-                >01 / THE PRETRAINED PATH</span
-              >
-              <h3 id="training-phase-title">
-                Start with what the model knows.
-              </h3>
-              <p id="training-phase-copy">
-                Initialize from the frozen base model.
-              </p>
-            </div>
-            <div class="training-equation" id="training-equation">
-              <span class="equation-symbol">x₀ → x₁<sup>base</sup></span
-              ><span class="equation-explainer"
-                >Noise to the base endpoint.</span
-              >
-            </div>
-          </div>
           <div class="training-controls">
             <label for="steering-onset"
               >Steering onset <strong id="onset-value">30 / 50</strong></label
@@ -2157,77 +1667,43 @@
         </div>
       </section>
 
-      <section
-        id="practice"
-        class="chapter practice"
-        aria-labelledby="practice-title"
-      >
-        <div class="practice-path" aria-hidden="true">
-          <svg viewBox="0 0 600 220">
-            <g class="practice-trajectory">
-              <path
-                d="M0 150 C180 190 290 150 380 100 S500 15 600 15"
-                fill="none"
-                stroke="#dde1e7"
-                stroke-width="3"
-              />
-              <path
-                d="M0 150 C180 190 290 150 380 100 S500 190 600 190"
-                fill="none"
-                stroke="#8faade"
-                stroke-width="4"
-              />
-              <circle
-                cx="593"
-                cy="189"
-                r="6"
-                fill="white"
-                stroke="#315b9c"
-                stroke-width="3"
-              />
-            </g>
-            <path
-              class="practice-onset"
-              transform="translate(380 100)"
-              d="M0 -14 L11 7 L-11 7 Z"
-              fill="#ce7133"
-              stroke="#f7d0b3"
-              stroke-width="4"
-            />
-          </svg>
-        </div>
-        <div class="eyebrow">04 / FROM PRINCIPLE TO PRACTICE</div>
-        <h2 id="practice-title">
-          <span class="practice-heading-copy"
-            >How to effectively<br />train</span
-          >
-          <span class="practice-wordmark"
-            >Tail<span class="blue-text">Steer</span
-            ><span class="title-period">.</span></span
-          >
-        </h2>
-        <p>
-          We’ll release a guide to training TailSteer more efficiently, with
-          practical lessons from our training experiments. Stay tuned.
-        </p>
-        <span class="coming-soon"
-          ><i aria-hidden="true"></i> Training guide · Coming soon</span
-        ><a href="#home" class="text-link back-to-top"
-          >Back to the beginning ↑</a
+      <div class="page-ending">
+        <section
+          id="practice" data-metrics="b170b77ac9f5"
+          class="chapter practice"
+          aria-labelledby="guide-heading"
         >
-      </section>
-      <footer>
-        <a class="footer-brand" href="#home"
-          ><img
-            src="assets/mark.svg"
-            width="26"
-            height="26"
-            alt=""
-          />TailSteer</a
-        >
-        <p>Preserve the prior. Steer the tail.</p>
-        <span>© 2026 TailSteer authors</span>
-      </footer>
+          <h2 class="chapter-title" id="guide-heading">Training guide</h2>
+          <div class="guide-wrap">
+            <nav class="guide-tabs" aria-label="Training topics" role="tablist">
+              <button id="guide-rates" type="button" role="tab" data-topic="rates" aria-selected="true" tabindex="0" aria-controls="guide-panel">Learning rate</button>
+              <button id="guide-scope" type="button" role="tab" data-topic="scope" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Trainable scope</button>
+              <button id="guide-sampling" type="button" role="tab" data-topic="sampling" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Step sampling</button>
+              <button id="guide-blend" type="button" role="tab" data-topic="blend" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Velocity blending</button>
+              <button id="guide-precision" type="button" role="tab" data-topic="precision" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Precision</button>
+              <button id="guide-weights" type="button" role="tab" data-topic="weights" aria-selected="false" tabindex="-1" aria-controls="guide-panel">Weight changes</button>
+            </nav>
+            <section id="guide-panel" role="tabpanel" aria-labelledby="guide-rates" tabindex="0"></section>
+          </div>
+          <dialog id="guide-detail" aria-label="Training figure detail">
+            <header><span id="guide-detail-label"></span><button type="button" aria-label="Close figure">×</button></header>
+            <div class="guide-detail-frame"><img alt=""></div>
+            <span class="media-status" role="status"></span>
+          </dialog>
+        </section>
+        <footer>
+          <a class="footer-brand" href="#home"
+            ><img
+              src="assets/mark.svg"
+              width="26"
+              height="26"
+              alt=""
+            />TailSteer</a
+          >
+          <p>Preserve the prior. Steer the tail.</p>
+          <span>© 2026 TailSteer authors</span>
+        </footer>
+      </div>
     </main>
     <dialog
       id="results-evidence-dialog"
@@ -2256,7 +1732,28 @@
       >
         ×
       </button>
+      <div class="comparison-zoom" role="group" aria-label="Synchronized image zoom">
+        <button type="button" data-scale="out" aria-label="Zoom out">−</button>
+        <button type="button" data-scale="reset" aria-label="Reset image zoom">100%</button>
+        <button type="button" data-scale="in" aria-label="Zoom in">+</button>
+        <small id="comparison-size-note" hidden>Archived 640 px comparison</small>
+      </div>
+      <span class="media-status" role="status"></span>
       <div id="comparison-dialog-content"></div>
+    </dialog>
+    <dialog id="rs-inspect" class="rs-dialog" aria-labelledby="rs-inspect-title">
+      <header class="rs-dialog-bar">
+        <h2 id="rs-inspect-title"></h2>
+        <div class="rs-zoom" aria-label="Comparison zoom">
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <input id="rs-pair-zoom" type="range" min="100" max="800" step="1" value="100" aria-label="Synchronized zoom">
+          <button type="button" data-zoom="reset" aria-label="Reset zoom">100%</button>
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        </div>
+        <button type="button" class="rs-close" aria-label="Close enlarged view">×</button>
+      </header>
+      <span class="media-status" role="status"></span>
+      <div id="rs-inspect-body"></div>
     </dialog>
   </body>
 </html>

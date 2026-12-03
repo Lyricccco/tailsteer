@@ -25,6 +25,45 @@ def strings(value):
             yield from strings(item)
 
 
+def gallery_assets(frame, aliases):
+    evidence = frame.startswith("assets/results/evidence/")
+    if not evidence:
+        yield frame
+    stem = frame.removeprefix("assets/results/").removesuffix(".webp")
+    widths = (144, 208, 288, 640, 1120) if evidence else (144, 208, 288)
+    for width in widths:
+        name = f"assets/media/{stem}-{width}.webp"
+        yield aliases.get(name, name)
+
+
+def study_assets(catalog, section):
+    content, images = catalog["content"], catalog["images"]
+    if section == "generation":
+        for pair in content["pairs"]:
+            for key in pair["results"]:
+                for unit in content["previewUnits"]:
+                    yield f"assets/media/generation-previews/{key}-{unit * pair['cell'][2]}.webp"
+        return
+
+    photos, thumbnails = set(), set()
+    if section == "editing":
+        photos.update(images)
+    elif section == "workflows":
+        for case in content["cases"]:
+            thumbnails.add(case["source"])
+            for frame in case["turns"]:
+                photos.update(frame["results"])
+                thumbnails.update(ref["path"] for ref in frame["refs"])
+            for frame in case["turns"][:-1]:
+                thumbnails.update(frame["results"])
+    for key in photos:
+        widths = (320, 640, 1120) if images[key][0] > 670 else (320, 640)
+        for width in widths:
+            yield f"assets/media/studies/{key}-{width}.webp"
+    for key in thumbnails:
+        yield f"assets/media/studies/{key}-96.webp"
+
+
 def main():
     errors, used, hashes = [], set(), {}
 
@@ -59,8 +98,20 @@ def main():
                     else:
                         require(path.parent / unquote(url.path), owner)
             elif path.suffix == ".json":
-                for value in strings(json.loads(text)):
+                data = json.loads(text)
+                if path.parent.name == "catalog":
+                    section = path.stem.split("-")[-1]
+                    references = {s for s in strings(data["content"]) if re.fullmatch(r"[0-9a-f]{24}", s)}
+                    if references != set(data["images"]):
+                        errors.append(f"Image catalog does not match its examples: {owner}")
+                    for asset in study_assets(data, section):
+                        require(SITE / asset, owner)
+                for value in set(strings(data)):
                     if not LOCAL_IMAGE.fullmatch(value):
+                        continue
+                    if value.startswith("assets/results/") and value.endswith(".webp"):
+                        for asset in gallery_assets(value, data.get("previewAliases", {})):
+                            require(SITE / asset, owner)
                         continue
                     base = SITE if value.startswith("assets/") else path.parent
                     require(base / urlsplit(value).path, owner)
@@ -70,11 +121,16 @@ def main():
                 errors.append(f"Duplicate asset: {owner} and {hashes[digest]}")
             hashes[digest] = owner
 
-    # These names are chosen dynamically by the endpoint-composition animation.
     for name in ("curation-source", "curation-generated", "curation-keep_mask", "identity-source", "identity-generated"):
         require(SITE / "assets" / f"{name}.webp", "endpoint composition")
+    guide = SITE / "assets/training-guide"
+    require(guide / "scope.svg", "training guide")
+    for example, rates in {"portrait": ("source", "1e-6", "2e-6", "1e-5"), "objects": ("source", "5e-6", "1e-5")}.items():
+        for rate in rates:
+            for suffix in ("", "-200", "-280", "-400"):
+                require(guide / f"{example}-{rate}{suffix}.webp", "training guide")
 
-    documents = [REPO / "README.md", REPO / "THIRD_PARTY.md", *REPO.glob("docs/model-cards/*.md"), *SITE.rglob("*.md")]
+    documents = [REPO / "README.md", REPO / "THIRD_PARTY.md", REPO / "docs/training/README.md", *REPO.glob("docs/model-cards/*.md"), *SITE.rglob("*.md")]
     for path in documents:
         text = path.read_text()
         links = re.findall(r'\]\(([^\s)]+)\)|(?:src|href)=["\']([^"\']+)["\']', text)
@@ -84,7 +140,6 @@ def main():
                 require(path.parent / unquote(link.path), path.relative_to(REPO))
 
     assets = {path.resolve() for path in (SITE / "assets").rglob("*") if path.is_file()}
-    # Manifests, license notices and asset documentation are kept alongside images.
     unused = {path for path in assets - used if path.suffix not in {".json", ".txt", ".md"}}
     errors.extend(f"Unreferenced asset: {path.relative_to(REPO)}" for path in sorted(unused))
 

@@ -1,4 +1,3 @@
-/* Qualitative flow and feedback schematics; not measured latent trajectories. */
 (() => {
   "use strict";
   const section = document.querySelector("#scene-drift");
@@ -30,25 +29,15 @@
       return `${i ? "L" : "M"}${p.x.toFixed(2)},${p.y.toFixed(2)}`;
     }).join(" ");
   };
-  const stages = [
-    {start: 0, end: 11, title: "One imperfect update changes the next state.",
-      body: "Prediction errors can propagate as every step uses the state reached by the previous one.",
-      equation: "x<sub>k+1</sub> = x<sub>k</sub> + Δt · v<sub>θ</sub>(x<sub>k</sub>, t<sub>k</sub>, c)"},
-    {start: 11, end: 24, title: "Trained on interpolations. Tested on its own rollouts.",
-      body: "Imperfect rollouts can shift the input distribution. Near the tail, fewer updates remain to correct errors.",
-      equation: "x<sub>t</sub><sup>train</sup> = (1 − t) ε + t x<sub>data</sub>"},
-    {start: 24, end: 38, title: "The output becomes the next edit’s starting image.",
-      body: "Each turn samples fresh noise, but conditions on an image that can already carry preservation error.",
-      equation: "I<sub>r+1</sub> = Edit<sub>θ</sub>(I<sub>r</sub>, c<sub>r+1</sub>; ε<sub>r+1</sub>)"},
-  ];
-  const total = stages.at(-1).end;
+  const slider = $("drift-seek");
+  const acrossTurnsStart = 11;
+  const total = Number(slider.max);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let time = 0, phase = -1, manualPanUntil = 0;
   const buttons = [...section.querySelectorAll("[data-drift-phase]")];
-  const slider = $("drift-seek");
 
   const defs = make("defs");
-  for (const [name, color] of [["gray", gray], ["purple", purple], ["orange", orange], ["blue", blue]]) {
+  for (const [name, color] of [["gray", gray], ["purple", purple], ["orange", orange]]) {
     const marker = make("marker", {id: `drift-arrow-${name}`, viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse"}, undefined, defs);
     make("path", {d: "M1 1L7 4L1 7", fill: "none", stroke: color, "stroke-width": 1.5}, undefined, marker);
   }
@@ -56,22 +45,9 @@
   make("stop", {offset: 0, "stop-color": orange, "stop-opacity": 0}, undefined, gradient);
   make("stop", {offset: 1, "stop-color": orange, "stop-opacity": .08}, undefined, gradient);
 
-  const training = group();
-  label(training, "Training · interpolated noisy states", 65, 42, "drift-blue");
-  label(training, "Noise ε", 65, 174, "drift-small");
-  label(training, "Clean data", 1000, 158, "drift-small", {"text-anchor": "end"});
-  const trainingDots = [];
-  for (let i = -4; i <= 4; i++) {
-    const y0 = 115 + i * 8, y1 = 115 + i * 3;
-    path(training, "#b9cbea", 1.2, {d: `M65 ${y0}L1000 ${y1}`, opacity: .6});
-    trainingDots.push({el: dot(training, blue, 3.5, {opacity: .4}), y0, y1});
-  }
-  const trainPoint = dot(training, "#fff", 6, {stroke: blue, "stroke-width": 2});
-  const timeGuide = path(training, "#b0bbca", 1.1, {"stroke-dasharray": "3 7"});
-  label(training, "Inference · model-generated states", 65, 228, "drift-purple");
-
   const main = group();
   const tailWash = make("rect", {x: 840, y: 160, width: 180, height: 216, rx: 20, fill: "url(#drift-tail-wash)"}, undefined, main);
+  const separation = make("path", {fill: orange, opacity: .1, "aria-hidden":"true"}, undefined, main);
   const reference = path(main, gray, 2.6, {"stroke-dasharray": "5 7"});
   const context = path(main, purple, 3.2, {opacity: .12});
   const trace = path(main, purple, 3.5);
@@ -84,8 +60,6 @@
   const originalLabel = label(main, "Reference endpoint", 1000, 165, "", {"text-anchor": "end"});
   const actualLabel = label(main, "Actual endpoint", 1000, 312, "drift-purple", {"text-anchor": "end"});
   const startLabel = label(main, "Noise", 65, 263, "drift-small", {"text-anchor": "middle"});
-  const condition = label(main, "Same source + instruction", 65, 70, "drift-small");
-  const tailLabel = label(main, "Trajectory tail", 915, 405, "drift-small", {"text-anchor": "middle"});
   const cursorHalo = dot(main, purple, 14, {opacity: .08});
   const cursor = dot(main, purple, 6);
 
@@ -95,9 +69,6 @@
   const errorArrow = path(velocity, orange, 1.8, {"marker-end": "url(#drift-arrow-orange)"});
   const velocityLabel = label(velocity, "Prediction error", 400, 115, "drift-hand drift-orange");
   const velocityLeader = path(velocity, orange, 1.4, {"marker-end": "url(#drift-arrow-orange)"});
-  const exposure = group();
-  const exposureLabel = label(exposure, "Training ≠ inference", 470, 195, "drift-hand drift-orange");
-  const exposureLeader = path(exposure, orange, 1.5, {"marker-end": "url(#drift-arrow-orange)"});
 
   const feedback = group();
   const turns = [0, 1, 2].map((i) => {
@@ -119,7 +90,6 @@
     const carryLabel = label(g, "next source", x + 300, 200, "drift-small drift-purple", {"text-anchor": "middle"});
     return {g, ref, output, noise, referenceEnd, residue, outputDot, outLabel, connector, carry, carryLabel};
   });
-  label(feedback, "Residual changes can travel from one edit to the next.", 560, 408, "drift-hand drift-purple drift-chain-summary", {"text-anchor": "middle"});
 
   const legend = group();
   path(legend, gray, 2.4, {d: "M65 450h28", "stroke-dasharray": "4 5"});
@@ -128,13 +98,12 @@
   label(legend, "Model rollout", 288, 454, "drift-small drift-purple");
   path(legend, orange, 1.8, {d: "M435 450h28", "stroke-dasharray": "2 4"});
   label(legend, "Prediction error", 473, 454, "drift-small drift-orange");
-  label(legend, "Illustrative", 1070, 454, "drift-small", {"text-anchor": "end"});
 
-  function base(t, shift = 0) {
-    return {x: 65 + 935 * t, y: 222 + 30 * Math.sin(Math.PI * t) - 32 * t + shift};
+  function base(t) {
+    return {x: 65 + 935 * t, y: 222 + 30 * Math.sin(Math.PI * t) - 32 * t};
   }
   function residual(t) { return 9 * t + 64 * t * t + 6 * Math.sin(4 * Math.PI * t) * t * (1 - t); }
-  function rollout(t, shift = 0) { const p = base(t, shift); return {x: p.x, y: p.y + residual(t)}; }
+  function rollout(t) { const p = base(t); return {x: p.x, y: p.y + residual(t)}; }
   function turn(t, i, error = true) {
     return {x: 65 + 365 * i + 260 * t, y: 265 + 10 * Math.sin(Math.PI * t) - 16 * t + (error ? (25 + 25 * i) * t * t : 0)};
   }
@@ -143,27 +112,25 @@
 
   function render(value = time) {
     time = clamp(value, 0, total);
-    const index = stages.findIndex((s) => time < s.end);
-    const current = index < 0 ? 2 : index;
-    const stage = stages[current], elapsed = time - stage.start;
+    const acrossTurns = time >= acrossTurnsStart;
+    const current = acrossTurns ? 1 : 0;
+    const elapsed = acrossTurns ? time - acrossTurnsStart : time;
     if (phase !== current) {
       phase = current;
-      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === phase)));
-      $("drift-caption-title").textContent = stage.title;
-      $("drift-caption-body").textContent = stage.body;
-      $("drift-equation").innerHTML = stage.equation;
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === phase)));
     }
-    const transition = current === 2 ? ease(elapsed / 1.3) : 0;
-    const shift = current === 0 ? 0 : current === 1 ? 68 * ease(elapsed / 1.1) : 68;
-    const progress = current === 0 ? clamp((elapsed - .8) / 7.8) : current === 1 ? clamp((elapsed - 1.3) / 9.2) : 1;
+    const transition = acrossTurns ? ease(elapsed / 1.3) : 0;
+    const progress = acrossTurns ? 1 : clamp((elapsed - .8) / 7.8);
     const referenceAt = (t) => {
-      const a = base(t, shift), b = turn(t, 0, false);
+      const a = base(t), b = turn(t, 0, false);
       return {x: mix(a.x, b.x, transition), y: mix(a.y, b.y, transition)};
     };
     const modelAt = (t) => {
-      const a = rollout(t, shift), b = turn(t, 0);
+      const a = rollout(t), b = turn(t, 0);
       return {x: mix(a.x, b.x, transition), y: mix(a.y, b.y, transition)};
     };
+    const reverse = draw(t => modelAt(progress - t), progress).replace("M", "L");
+    set(separation, {d: draw(referenceAt, progress) + reverse + "Z", opacity: .10 * (1 - transition)});
     set(reference, {d: draw(referenceAt)});
     set(context, {d: draw(modelAt)});
     set(trace, {d: draw(modelAt, progress)});
@@ -173,22 +140,17 @@
     steps.forEach((d, i) => { move(d, modelAt(i / 10)); opacity(d, (i / 10 <= progress ? .7 : .1) * (1 - transition)); });
     opacity(end, ease((progress - .92) / .08));
     opacity(endHalo, .07 * ease((progress - .92) / .08) * (1 - transition));
-    opacity(cursor, (current === 2 ? 1 - transition : 1));
+    opacity(cursor, 1 - transition);
     opacity(cursorHalo, .08 * (1 - transition));
     set(gap, {d: `M${refEnd.x} ${refEnd.y + 8}V${p1.y - 8}`});
     opacity(gap, ease((progress - .87) / .13));
     set(originalLabel, {x: refEnd.x, y: refEnd.y - 24});
     set(actualLabel, {x: p1.x, y: p1.y + 34});
     set(startLabel, {x: p0.x, y: p0.y + 33});
-    for (const el of [originalLabel, actualLabel, startLabel, condition, tailLabel, tailWash]) opacity(el, 1 - transition);
+    opacity(originalLabel, 1 - transition);
+    opacity(startLabel, 1 - transition);
     opacity(actualLabel, ease((progress - .84) / .16) * (1 - transition));
-    opacity(condition, current === 0 ? 1 : 0);
-    opacity(tailWash, current === 1 ? ease(elapsed / 2) : current === 0 ? .5 : 0);
-    const trainingAlpha = current === 1 ? ease(elapsed / 1.1) : current === 2 ? 1 - transition : 0;
-    opacity(training, trainingAlpha);
-    trainingDots.forEach(({el, y0, y1}) => move(el, {x: q.x, y: mix(y0, y1, progress)}));
-    move(trainPoint, {x: q.x, y: 115});
-    set(timeGuide, {d: `M${q.x} 79V${q.y - 12}`});
+    opacity(tailWash, .5 * (1 - transition));
     const derivative = (fn) => { const a = fn(Math.max(0, progress - .002)), b = fn(Math.min(1, progress + .002)); return (b.y - a.y) / (b.x - a.x); };
     const predicted = {x: q.x + 66, y: q.y + 66 * derivative(modelAt)};
     const expected = {x: q.x + 66, y: q.y + 66 * derivative(referenceAt) - residual(progress) * .2};
@@ -198,16 +160,12 @@
     const calloutX = clamp(q.x - 90, 170, 680), calloutY = q.y - 135;
     set(velocityLabel, {x: calloutX, y: calloutY});
     set(velocityLeader, {d: `M${calloutX + 90} ${calloutY + 12}Q${predicted.x + 60} ${calloutY + 30} ${predicted.x + 18} ${(predicted.y + expected.y) / 2}`});
-    opacity(velocity, current === 0 ? ease((progress - .14) / .1) * (1 - ease((progress - .87) / .1)) : 0);
-    const exposureX = clamp(q.x - 130, 260, 720);
-    set(exposureLabel, {x: exposureX, y: 195});
-    set(exposureLeader, {d: `M${exposureX + 130} 205Q${q.x + 55} 235 ${q.x + 10} ${q.y - 18}`});
-    opacity(exposure, current === 1 ? ease((progress - .25) / .12) : 0);
+    opacity(velocity, ease((progress - .14) / .1) * (1 - ease((progress - .87) / .1)));
 
     opacity(feedback, transition);
     turns.forEach((item, i) => {
       const p = progressFor(i, elapsed), visible = i === 0 ? 1 : ease((elapsed - (i === 1 ? 1.3 : 5.9)) / .6);
-      opacity(item.g, current === 2 ? visible : 0);
+      opacity(item.g, visible);
       const first = turn(0, i), target = turn(1, i), intendedEnd = turn(1, i, false);
       set(item.ref, {d: draw((t) => turn(t, i, false))});
       set(item.output, {d: draw((t) => turn(t, i), p)});
@@ -227,7 +185,7 @@
       opacity(item.carryLabel, i < 2 ? connectorProgress : 0);
     });
     let focus = q.x;
-    if (current === 2) {
+    if (transition === 1) {
       const i = elapsed < 2.2 ? 0 : elapsed < 6.8 ? 1 : 2;
       focus = turn(progressFor(i, elapsed), i).x;
     }
@@ -236,7 +194,10 @@
       viewport.scrollLeft += (target - viewport.scrollLeft) * (reduced.matches ? 1 : .08);
     }
     slider.value = time;
-    $("drift-progress").textContent = current < 2 ? `Denoising step ${Math.round(progress * 50)} / 50` : `Edit turn ${elapsed < 2.2 ? 1 : elapsed < 6.8 ? 2 : 3} / 3`;
+    const label = acrossTurns ? `Edit turn ${elapsed < 2.2 ? 1 : elapsed < 6.8 ? 2 : 3} / 3`
+      : `Denoising step ${Math.round(progress * 50)} / 50`;
+    $("drift-progress").textContent = label;
+    slider.setAttribute("aria-valuetext", label);
   }
   function seek(value, play) {
     manualPanUntil = 0;
@@ -245,7 +206,9 @@
     }));
   }
   buttons.forEach((button, i) => button.addEventListener("click", () => {
-    seek(reduced.matches ? stages[i].end - .1 : stages[i].start, !reduced.matches);
+    const start = i === 0 ? 0 : acrossTurnsStart;
+    const end = i === 0 ? acrossTurnsStart : total;
+    seek(reduced.matches ? end - .1 : start, !reduced.matches);
   }));
   slider.addEventListener("input", () => seek(Number(slider.value), false));
   viewport.addEventListener("pointerdown", () => { manualPanUntil = performance.now() + 6000; }, {passive: true});

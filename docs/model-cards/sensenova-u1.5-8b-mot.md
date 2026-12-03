@@ -1,45 +1,73 @@
----
-license: apache-2.0
-library_name: transformers
-pipeline_tag: any-to-any
-base_model: sensenova/SenseNova-U1.5-8B-MoT
-base_model_relation: finetune
-tags:
-- tailsteer
-- arxiv:2611.06741
-- image-editing
-- text-to-image
----
-
 # SenseNova-U1.5-8B-MoT · TailSteer
 
-### Join the TailSteer Adventure! ✨
+<div style="display: flex; align-items: center; gap: 8px; max-width: 100%;">
+  <a href="https://huggingface.co/spaces/hugging-apps/tailsteer-sensenova-u15-mot" title="Community demo by hugging-apps (Poli)" style="display: block; min-width: 0;">
+    <picture style="display: block; margin: 0;">
+      <source media="(max-width: 590px), (min-width: 768px) and (max-width: 1151px)" srcset="https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/live-demo-compact.svg">
+      <img src="https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/live-demo.svg" alt="Try the live demo — open in browser" style="display: block; width: auto; max-width: 100%; height: auto; margin: 0;">
+    </picture>
+  </a>
+  <a href="https://lyricccco.github.io/tailsteer/" title="TailSteer project page" style="display: block; min-width: 0;">
+    <picture style="display: block; margin: 0;">
+      <source media="(max-width: 590px), (min-width: 768px) and (max-width: 1151px)" srcset="https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/project-page-compact.svg">
+      <img src="https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/project-page.svg" alt="TailSteer project page" style="display: block; width: auto; max-width: 100%; height: auto; margin: 0;">
+    </picture>
+  </a>
+</div>
 
-We'd love to see what you create with TailSteer! Share your results, ideas, or feedback with us—every little creation makes our day! (≧▽≦) ♡
+A drop-in [SenseNova-U1.5-8B-MoT](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT) checkpoint that reduces drift across successive edits while retaining text-to-image generation and single-turn editing.
 
-If you'd like to support our work, a ⭐ on [**GitHub**](https://github.com/Lyricccco/tailsteer) or a ❤️ on [**Hugging Face**](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer) would mean a lot—and stay tuned to our [GitHub repo](https://github.com/Lyricccco/tailsteer) for future TailSteer-trained model releases! **(ง •̀ᴗ•́)ง ♡**
+## TailSteer model family
 
-### Keep creating. Keep the details.
+[FLUX.2 \[klein\] Base 9B](https://huggingface.co/Lyricccco/FLUX.2-klein-base-9B-TailSteer) · [SenseNova-U1.5-8B-MoT](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer) · [Qwen-Image-2.1](https://huggingface.co/Lyricccco/Qwen-Image-2.1-TailSteer)
 
-**Preserve the generation and editing strengths of SenseNova-U1.5-8B-MoT. Unlock greater stability across repeated edits.** TailSteer is a final training stage that largely retains the base model's learned capabilities while reducing the drift that builds up when each edit becomes the next input.
+[Watching TailSteer on GitHub](https://github.com/Lyricccco/tailsteer) lets you follow new model releases.
 
-[Try the model](#use-your-existing-pipeline) · [Single-turn results](#keep-the-foundation-models-strengths) · [Add & Preserve](https://huggingface.co/datasets/Lyricccco/Add-and-Preserve) · [Training data](https://huggingface.co/datasets/Lyricccco/TailSteer-Source)
+## Improved multi-turn with multi-inputs creative workflows
 
-**+6.99 dB PSNR · 31.3% lower LPIPS** outside the edit region at turn 10 on Add & Preserve.
+**A pottery workshop** · 10 turns
 
-## Keep building the scene. Keep its structure.
+![Two potters pass a blue crane bowl and rearrange lemons and a banding wheel over ten edits. Base model on the left and TailSteer on the right.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/pottery-workshop.gif)
 
-![Twenty successive edits: input, base model and TailSteer](../../website/assets/readme/sensenova/twenty-turns.gif)
+*At turn 10, grain covers the potters’ faces and the wall in the base image. Both faces and the pottery on the shelf remain clear after TailSteer.*
 
-Twenty instructions transform an elevated railway scene. TailSteer keeps the train, tracks and city legible as the base model accumulates texture artifacts. Each branch feeds its own previous output into the next turn. [View the final comparison](../../website/assets/readme/sensenova/twenty-turns-last.jpg) · [Prompts and frames](../../website/assets/readme/sensenova/examples/editing.json).
+**A rangefinder camera** · 10 turns
 
-## Use your existing pipeline
+![A rangefinder camera is restyled over ten edits. The lens cap and flash are attached and removed, and the camera is placed on a folded map. Base model on the left and TailSteer on the right.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/rangefinder-camera.gif)
 
-**Same architecture. Same official model layout. Same loading API.** These are complete model weights: replace your original model ID or local path with `sensenova/SenseNova-U1.5-8B-MoT-TailSteer`. No adapters, merging, extra inference modules or TailSteer-specific runtime are required.
+[Step through the workflows and prompts](https://lyricccco.github.io/tailsteer/?model=sensenova#results-workflows) · [More single- and multi-input edits](https://lyricccco.github.io/tailsteer/?model=sensenova#results-visuals)
 
-Use the same official environment as the base model. Only the model ID changes.
+## Add & Preserve Bench
 
-With the [official SenseNova inference package](https://github.com/OpenSenseNova/SenseNova-U1):
+Each turn adds one object inside a fixed box. The curves measure preservation outside that box across 97 matched ten-turn sequences. At turn 10, TailSteer raises PSNR from 11.22 to **18.20 dB**.
+
+![Ten-turn PSNR, SSIM and LPIPS curves for the base model, TailSteer and GPT-Image-2.5 Sunburst. TailSteer improves all three over the base at turn ten.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/add-and-preserve.png)
+
+**Turn 10 · A church against a blue sky** — Add a small yellow bowl inside the box.
+
+![Turn 10 in the same scene. From left to right, GPT-Image-2.5 Sunburst, the base model and After TailSteer. The final request adds a small yellow bowl.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/add-and-preserve-turn-10.png)
+
+[Explore the scores and examples](https://lyricccco.github.io/tailsteer/?model=sensenova#results-preservation)
+
+## Same text-to-image generation ability
+
+Matching positions use the same prompt, seed and sampling schedule. Across all eleven pairs, TailSteer largely retains the base model’s composition, color and style.
+
+![Eleven matched generations with the base mosaic above and the TailSteer mosaic below. Paired generations include a mechanical bird, a blue ice passage, an astronomer and a pomegranate.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/text-to-image.png)
+
+[Inspect full-resolution pairs and original prompts](https://lyricccco.github.io/tailsteer/?model=sensenova#results-generation)
+
+## Same single-turn image editing ability
+
+A global edit and a local edit from [GEdit-Bench](https://huggingface.co/datasets/stepfun-ai/GEdit-Bench). In the bottom row, gray marks the excluded edit region. Brighter colors elsewhere mean a larger pixel error against the source.
+
+![A field is rendered in ink wash. In a second image, a laptop casing is changed to bamboo fiber composite. Columns show source, base model and TailSteer. Masked PSNR on the local edit rises from 30.36 to 35.73 dB.](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/resolve/fb6c29908a1a205a91b9333f842b465a2211f355/media/single-turn-editing.png)
+
+[Explore more global and local edits](https://lyricccco.github.io/tailsteer/?model=sensenova#results-single-turn)
+
+## Use the checkpoint
+
+In the [SenseNova-U1 inference checkout](https://github.com/OpenSenseNova/SenseNova-U1), set `--model_path` to the TailSteer ID or the directory containing the [downloaded checkpoint](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/tree/main).
 
 ```bash
 python examples/editing/inference.py \
@@ -47,64 +75,25 @@ python examples/editing/inference.py \
   --image input.png --prompt "Change the jacket to blue." --output output.png
 ```
 
+For a direct comparison, keep your sampler, inputs and seed fixed. On the next turn, feed each model its own previous output.
 
-For the next edit, pass the edited image back into the same pipeline. Use TailSteer throughout the original denoising trajectory; no model switching or preservation mask is needed at inference.
+[Why drift accumulates](https://lyricccco.github.io/tailsteer/#motivation) · [How TailSteer works](https://lyricccco.github.io/tailsteer/#training) · [Training guide for a new backbone](https://lyricccco.github.io/tailsteer/#practice)
 
-## Keep the foundation model's strengths
+Weights are distributed under [Apache 2.0](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/blob/main/LICENSE). [Model notice](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/blob/main/NOTICE).
 
-![Text-to-image comparisons with identical prompts and seeds](../../website/assets/readme/sensenova/text-to-image.jpg)
+## Citation
 
-*Same prompt and seed in each pair. [Full prompts and images](../../website/assets/readme/sensenova/examples/text-to-image.json).*
+If you use TailSteer, please cite the [arXiv paper (v1)](https://arxiv.org/abs/2611.06741v1).
 
-The same checkpoint supports text-to-image generation and single-turn editing. Across Qwen-Image-Bench, BizGenEval, GEdit and ImgEdit, scores stay close to the base model. The table includes RISE as well, where accuracy is lower in this setting.
-
-| Benchmark | Base model | After TailSteer |
-|---|---:|---:|
-| Qwen-IB EN ↑ | 53.43 | 52.24 |
-| Qwen-IB ZH ↑ | 53.25 | 52.58 |
-| BizGen ES (%) ↑ | 45.85 | 45.73 |
-| GEdit EN ↑ | 8.33 | 8.27 |
-| GEdit ZH ↑ | 8.30 | 8.31 |
-| RISE accuracy (%) ↑ | 31.39 | 29.44 |
-| ImgEdit ↑ | 4.43 | 4.41 |
-
-## Compose objects without rebuilding the scene
-
-![Multiple-reference editing with the original pipeline](../../website/assets/readme/sensenova/multi-input.gif)
-
-The same editor also accepts multiple reference images. Here, successive objects are introduced into an atrium while TailSteer better preserves the evolving scene. [View the final comparison](../../website/assets/readme/sensenova/multi-input-last.jpg).
-
-## Measure what stays unchanged
-
-[**Add & Preserve**](https://huggingface.co/datasets/Lyricccco/Add-and-Preserve) makes drift visible: add a small object inside the red box at each turn, retain previous objects, and preserve everything outside. It tests both object completion and background preservation across 100 images and ten turns.
-
-![Preservation over ten turns on all 100 benchmark images](../../website/assets/readme/sensenova/preservation-curves.png)
-
-| Model | COA (%) ↑ | PSNR@10 ↑ | SSIM@10 ↑ | LPIPS@10 ↓ |
-|---|---:|---:|---:|---:|
-| Base model | 94.93 | 11.23 | 0.166 | 0.607 |
-| After TailSteer | 94.78 | 18.22 | 0.489 | 0.417 |
-
-COA (Cumulative Object Accuracy) averages requested-object presence across ten turns. PSNR, SSIM and LPIPS measure the unchanged region. These are standard image-feedback results; curves use all 100 images. [Metric data](../../website/assets/readme/sensenova/results.json).
-
-## Run demos and benchmarks
-
-With the TailSteer codebase installed in the official backbone environment:
-
-```bash
-tailsteer infer --backbone sensenova-u1.5-8b-mot \
-  --checkpoint sensenova/SenseNova-U1.5-8B-MoT-TailSteer \
-  --policies tailsteer --inference-suite cafe-20turn --gpus 1
+```bibtex
+@misc{li2026tailsteer,
+  title         = {{TailSteer}: Trajectory-Tail Steering for Drift-Resistant Multi-turn Image Editing},
+  author        = {Ruikang Li and Zixuan Chen and Jiarui Wu and Mingde Yao and
+                   Yiyuan Zhang and Yujin Wang and Hanming Deng and Lewei Lu and Tianfan Xue},
+  year          = {2026},
+  eprint        = {2611.06741v1},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2611.06741v1}
+}
 ```
-
-Prepare the original base weights and omit `--policies tailsteer` for side-by-side comparisons. The same suite interface runs text-to-image, single-turn editing, multi-turn editing and Add & Preserve benchmarks after their datasets and judges are configured.
-
-## → [Explore and learn why TailSteer works](https://lyricccco.github.io/tailsteer/)
-
-**Preserve early dynamics; steer the trajectory tail.** TailSteer learns from the editor's own denoising rollouts, using unchanged source content as a preservation reference. It improves long-horizon stability using single-edit trajectories, without requiring curated ground-truth editing pairs or training on multi-turn editing chains.
-
-This is the paper's **2,000-update checkpoint**, with training steering onset **42 / 50**. The onset controls training supervision; inference uses the trained model at every step. The packaged model was [validated against the original inference export](../validation.md).
-
-From [*TailSteer: Trajectory-Tail Steering for Drift-Resistant Multi-turn Image Editing*](https://huggingface.co/papers/2611.06741).
-
-The [base model](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT) license and attribution apply: [LICENSE](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/blob/main/LICENSE) · [NOTICE](https://huggingface.co/sensenova/SenseNova-U1.5-8B-MoT-TailSteer/blob/main/NOTICE).

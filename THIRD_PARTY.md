@@ -18,10 +18,8 @@ TailSteer loads backbone implementations and official benchmark scorers from the
 
 Downloaded implementations retain their upstream LICENSE files. Model weights and datasets are downloaded separately and retain their own terms. The demo folder contains example inputs and model-generated reference outputs; a code license does not relicense third-party input images or model weights.
 
-The figures in `website/assets/readme/` reproduce TailSteer paper results and selected project-site demonstrations. They include original inputs and generated outputs, with prompts and quantitative data alongside the figures. These presentation assets retain the same underlying image and model terms as the demos. Plot and comparison labels use [Inter](website/assets/INTER-LICENSE.txt); the two-line slogan uses [Caveat Brush](website/assets/CAVEAT-BRUSH-OFL.txt). Both fonts are licensed under the SIL Open Font License.
+The paper figures, project-page comparisons, and [original-resolution results](https://huggingface.co/datasets/Lyricccco/TailSteer-Results) retain the terms of their underlying inputs and models. Labels use [Inter](website/assets/INTER-LICENSE.txt), and the project slogan uses [Caveat Brush](website/assets/CAVEAT-BRUSH-OFL.txt). Mathematical text uses [DejaVu Serif](website/assets/DEJAVU-LICENSE.txt) and [STIX Two Text](website/assets/STIX-TWO-TEXT-OFL.txt).
 
-The interactive page uses the same shared images and fonts. Mathematical glyphs
-use DejaVu Serif, with its [license notice](website/assets/DEJAVU-LICENSE.txt).
 Resource and model links use the organizations' identifying marks:
 [arXiv](https://info.arxiv.org/brand/logos.html),
 [GitHub](https://brand.github.com/foundations/logo),

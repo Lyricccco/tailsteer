@@ -890,7 +890,7 @@
     "dc_retained": true,
     "image_size": 512,
     "reflect_padding": 64,
-    "roi_key": "keep_review",
+    "roi_key": "preservation_region",
     "roi_sha256": "3a0998b4de747c7c6882d90068a218aee7fdce40e8b531987381b8345573c32f",
     "steps": [
       0,

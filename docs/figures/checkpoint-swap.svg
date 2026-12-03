@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="574" height="178" viewBox="0 0 445 138" role="img" aria-labelledby="title desc">
+  <title id="title">Swap the checkpoint in your existing pipeline</title>
+  <desc id="desc">Download the TailSteer checkpoint and load it in the base model's place. The official pipeline still takes the same image and prompt and produces an edited image.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "DejaVu Sans", sans-serif; }
+    .shell { fill: #fafbfd; stroke: #b7c3cf; }
+    .slot { fill: #eef4fc; stroke: #7c9abd; }
+    .label { fill: #233449; }
+    .muted { fill: #546372; }
+    .accent { fill: #2d588d; }
+    .line { fill: none; stroke: #6d7d8c; }
+    .swap { fill: none; stroke: #376399; }
+    @media (prefers-color-scheme: dark) {
+      .shell { fill: #151c24; stroke: #485767; }
+      .slot { fill: #1b2d41; stroke: #7593b6; }
+      .label { fill: #edf2f7; }
+      .muted { fill: #bec9d3; }
+      .accent { fill: #a7c8f6; }
+      .line { stroke: #a2b1c0; }
+      .swap { stroke: #a7c8f6; }
+    }
+  </style>
+  <rect class="shell" x="1" y="48" width="443" height="87" rx="9"/>
+  <text class="muted" x="14" y="67" font-size="12" font-weight="600">Official pipeline</text>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g class="swap" stroke-width="1.7">
+      <path d="M109.5 6v9m-4-4 4 4 4-4m-12 6v3h16v-3"/>
+      <path d="M222.5 28v36m-4-5 4 5 4-5"/>
+    </g>
+    <path class="line" stroke-width="1.6" d="M122 98h13m-5-4 5 4-5 4 M311 98h17m-5-4 5 4-5 4"/>
+  </g>
+  <text class="accent" x="124.5" y="19" font-size="14" font-weight="600">Download TailSteer weights</text>
+  <g text-anchor="middle">
+    <text class="label" x="61" y="103" font-size="13">Image + prompt</text>
+    <rect class="slot" x="140" y="70" width="165" height="54" rx="6"/>
+    <text class="muted" x="222.5" y="89" font-size="12" text-decoration="line-through">Base checkpoint</text>
+    <text class="accent" x="222.5" y="111" font-size="13" font-weight="bold">TailSteer checkpoint</text>
+    <text class="label" x="384" y="103" font-size="14">Edited image</text>
+  </g>
+</svg>

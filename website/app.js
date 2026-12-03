@@ -1,4 +1,3 @@
-/* Interactive trajectory schematics and measured editing results. */
 (() => {
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
@@ -27,61 +26,200 @@
   let visible = !document.hidden;
   let heroTime = 0;
 
-  // One native scrolling document. The floating touchbar follows the reading position.
-  const chapters = $$(".chapter");
-  const touchbar = $(".chapters");
-  const chapterLinks = $$(".chapters a, #mobile-navigation a");
-  // Reserve the actual card height for narrow screens and short viewports.
-  const identityCard = $(".identity-card");
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty(
-      "--identity-height",
-      `${identityCard.getBoundingClientRect().height}px`,
-    );
-  }).observe(identityCard);
-  let scrollQueued = false;
-  function updateChapter() {
-    const readingLine = Math.min(innerHeight * 0.32, 280);
-    const atEnd =
-      scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    // Keep the last chapter selected below its content, including in the footer.
-    const current = atEnd
-      ? chapters[chapters.length - 1]
-      : [...chapters]
-          .reverse()
-          .find(
-            (section) => section.getBoundingClientRect().top <= readingLine,
-          ) || chapters[0];
-    activeChapter = current.id;
-    chapterLinks.forEach((a) => {
-      const active = a.hash === "#" + activeChapter;
-      a.classList.toggle("active", active);
-      if (active) a.setAttribute("aria-current", "location");
-      else a.removeAttribute("aria-current");
-    });
-    const activeLink = $("a.active", touchbar);
-    touchbar.style.setProperty("--active-y", `${activeLink.offsetTop}px`);
-    touchbar.style.setProperty(
-      "--active-height",
-      `${activeLink.offsetHeight}px`,
-    );
-    const bounds = current.getBoundingClientRect();
-    touchbar.style.setProperty(
-      "--chapter-progress",
-      atEnd ? 1 : clamp((readingLine - bounds.top) / bounds.height),
-    );
-    scrollQueued = false;
+  const main = $("#main");
+  const chapters = $$(".chapter", main);
+  const resultsStage = $("#results-stage");
+  const nav = $(".chapters");
+  const chapterLinks = $$("a", nav);
+  const header = $(".site-header");
+  for (const chapter of chapters) chapter.tabIndex = -1;
+
+  function positionChapterIndicator() {
+    const link = $("a.active", nav);
+    const bounds = link.getBoundingClientRect();
+    const left = bounds.left - nav.getBoundingClientRect().left - nav.clientLeft + nav.scrollLeft;
+    nav.style.setProperty("--tab-left", left + "px");
+    nav.style.setProperty("--tab-width", bounds.width + "px");
+
+    if (left < nav.scrollLeft) nav.scrollLeft = left;
+    else if (left + bounds.width > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = left + bounds.width - nav.clientWidth;
   }
-  function queueChapterUpdate() {
-    if (!scrollQueued) {
-      scrollQueued = true;
-      requestAnimationFrame(updateChapter);
+  let lightFrame = 0;
+  let lightClientX = 0;
+  nav.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || reduced.matches) return;
+    lightClientX = event.clientX;
+    if (!lightFrame) {
+      lightFrame = requestAnimationFrame(() => {
+        const x = lightClientX - nav.getBoundingClientRect().left + nav.scrollLeft;
+        nav.style.setProperty("--glass-light-x", x + "px");
+        lightFrame = 0;
+      });
+    }
+  }, { passive: true });
+  const headerObserver = new ResizeObserver(() => {
+    document.documentElement.style.setProperty(
+      "--header-height", header.offsetHeight + "px",
+    );
+    positionChapterIndicator();
+  });
+  headerObserver.observe(header);
+  headerObserver.observe(nav);
+  document.fonts.ready.then(positionChapterIndicator);
+
+  let destination = null, jumpFrame = 0, scrollFrame = 0, initialLanding = true;
+  let landingChapter = null, landingTop = 0;
+  const chapterTop = chapter => window.scrollY + chapter.getBoundingClientRect().top - header.offsetHeight;
+  function chapterHash(chapter) {
+    if (chapter.id === "results" && chapter.dataset.view !== "generation") {
+      const scores = $(".results-pane:not([hidden]) .rs-benchmarks:not([hidden])", chapter);
+      return scores ? "#" + scores.id : $(".rs-index [aria-current]", chapter).hash;
+    }
+    return "#" + chapter.id;
+  }
+  function setCurrentChapter(chapter, updateAddress) {
+    if (main.dataset.chapter === chapter.id) return;
+    const index = chapters.indexOf(chapter);
+    nav.dataset.direction = index < chapters.indexOf(document.getElementById(activeChapter)) ? "backward" : "forward";
+    activeChapter = main.dataset.chapter = chapter.id;
+    if (chapter.id === "home") {
+      for (const icon of $$("img[data-home-icon]:not([src])", chapter)) icon.src = icon.dataset.homeIcon;
+      if (paused) animateHero(7);
+    }
+    for (const link of chapterLinks) {
+      const selected = link.hash === "#" + chapter.id;
+      link.classList.toggle("active", selected);
+      if (selected) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    positionChapterIndicator();
+    if (chapter.id === "motivation" && scene === 1) syncFrequency();
+    if (updateAddress) history.replaceState(history.state, "", chapterHash(chapter));
+  }
+  function readChapters() {
+    scrollFrame = 0;
+    if ($("dialog[open]")) return;
+    const masthead = header.getBoundingClientRect().bottom;
+    const readingLine = masthead + (innerHeight - masthead) * 0.25;
+    const bounds = chapters.map(chapter => chapter.getBoundingClientRect());
+    const resultsTop = resultsStage.getBoundingClientRect().top;
+    let current = chapters[0];
+    chapters.forEach((chapter, i) => {
+      const {top, bottom} = bounds[i];
+      if (top <= readingLine) current = chapter;
+
+      const entry = chapter.id === "results" && top > readingLine ? resultsTop : top;
+      const inView = destination ? chapter === destination : entry < innerHeight - 1 && bottom > masthead + 1;
+      chapter.toggleAttribute("data-in-view", inView);
+    });
+    if (!destination) setCurrentChapter(current, true);
+  }
+  function scheduleReading() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(readChapters);
+  }
+  document.addEventListener("close", scheduleReading, true);
+  function updateLayout() {
+    if (landingChapter && !destination) {
+      const top = chapterTop(landingChapter);
+
+      if (Math.abs(top - landingTop) > 1) window.scrollTo({top, behavior: "instant"});
+      landingTop = top;
+    }
+    scheduleReading();
+  }
+  const layoutObserver = new ResizeObserver(updateLayout);
+  document.fonts.ready.then(updateLayout);
+  for (const chapter of chapters) layoutObserver.observe(chapter);
+  layoutObserver.observe(header);
+  function releaseDestination() {
+    cancelAnimationFrame(jumpFrame);
+    jumpFrame = 0;
+    destination = null;
+  }
+  function goToChapter(chapter, animate = false, focus = false) {
+    releaseDestination();
+    landingChapter = destination = chapter;
+    for (const dialog of $$("dialog[open]")) dialog.close();
+    setCurrentChapter(chapter, false);
+    chapter.setAttribute("data-in-view", "");
+    if (focus) chapter.focus({preventScroll: true});
+
+    const start = window.scrollY;
+    const distance = Math.abs(chapterTop(chapter) - start);
+    const duration = animate && !reduced.matches && distance > 1 ? clamp(distance * 0.22, 260, 650) : 0;
+    const began = performance.now();
+    function advance(now) {
+      const progress = duration ? clamp((now - began) / duration) : 1;
+
+      landingTop = chapterTop(chapter);
+      window.scrollTo({top: start + (landingTop - start) * smooth(progress), behavior: "instant"});
+      if (progress < 1) jumpFrame = requestAnimationFrame(advance);
+      else {
+        releaseDestination();
+        scheduleReading();
+      }
+    }
+    if (!duration) chapter.scrollIntoView({block: "start", behavior: "instant"});
+    jumpFrame = requestAnimationFrame(advance);
+  }
+  function openLocationChapter() {
+    const target = document.getElementById(location.hash.slice(1));
+    goToChapter(target?.closest(".chapter") || chapters[0]);
+  }
+
+  window.addEventListener("pageshow", () => {
+    if (initialLanding && location.hash) openLocationChapter();
+  }, {once: true});
+  window.addEventListener("scroll", scheduleReading, {passive: true});
+  function interruptNavigation() {
+    initialLanding = false;
+    landingChapter = null;
+    if (destination) {
+      releaseDestination();
+      scheduleReading();
     }
   }
-  addEventListener("scroll", queueChapterUpdate, { passive: true });
-  addEventListener("resize", queueChapterUpdate);
-  new ResizeObserver(queueChapterUpdate).observe($("#main"));
-  document.fonts.ready.then(queueChapterUpdate);
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
+    window.addEventListener(type, interruptNavigation, {passive: true, capture: true});
+  window.addEventListener("resize", scheduleReading, {passive: true});
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    if (link.hash === "#main") {
+      event.preventDefault();
+      main.focus({preventScroll: true});
+      goToChapter(chapters[0]);
+      return;
+    }
+    const chapter = chapters.find(section => link.hash === "#" + section.id);
+    if (!chapter) return;
+    event.preventDefault();
+    const hash = chapterHash(chapter);
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    goToChapter(chapter, true, main.contains(link));
+  });
+  nav.addEventListener("keydown", (event) => {
+    const index = chapterLinks.indexOf(event.target);
+    if (index < 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const last = chapterLinks.length - 1;
+    const next = {
+      ArrowUp: index === 0 ? last : index - 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowDown: index === last ? 0 : index + 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    chapterLinks[next].focus({ preventScroll: true });
+    chapterLinks[next].click();
+  });
+  history.scrollRestoration = "manual";
+  window.addEventListener("hashchange", openLocationChapter);
   document.addEventListener("visibilitychange", () => {
     visible = !document.hidden;
   });
@@ -96,28 +234,6 @@
     { threshold: 0.08 },
   );
   $$(".reveal").forEach((el) => revealObserver.observe(el));
-  const menu = $(".mobile-menu");
-  menu.addEventListener("click", () => {
-    const open = menu.getAttribute("aria-expanded") !== "true";
-    menu.setAttribute("aria-expanded", String(open));
-    menu.setAttribute(
-      "aria-label",
-      open ? "Close chapter navigation" : "Open chapter navigation",
-    );
-    $("#mobile-navigation").hidden = !open;
-  });
-  $$("#mobile-navigation a").forEach((a) =>
-    a.addEventListener("click", () => {
-      menu.setAttribute("aria-expanded", "false");
-      $("#mobile-navigation").hidden = true;
-    }),
-  );
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      menu.setAttribute("aria-expanded", "false");
-      $("#mobile-navigation").hidden = true;
-    }
-  });
   function updateMotionState() {
     document.body.classList.toggle("motion-paused", paused);
   }
@@ -130,7 +246,6 @@
   });
   updateMotionState();
 
-  // A hoverable model list with click, touch, and keyboard disclosure.
   const models = $(".resource-models");
   const modelsTrigger = $("#models-trigger");
   const modelLinks = $("#model-links");
@@ -145,7 +260,10 @@
   }
   function showModels(open) {
     clearTimeout(modelCloseTimer);
-    if (open) positionModels();
+    if (open) {
+      for (const icon of modelLinks.querySelectorAll("img:not([src])")) icon.src = icon.dataset.src;
+      positionModels();
+    }
     models.classList.toggle("is-open", open);
     modelsTrigger.setAttribute("aria-expanded", String(open));
     modelLinks.inert = !open;
@@ -190,8 +308,6 @@
     if (models.classList.contains("is-open")) positionModels();
   });
 
-  // The original curve stays fixed. Split it at the onset so every steered
-  // prefix is exactly a portion of the original trajectory, even while dragging.
   const heroStage = $(".hero-stage");
   const heroDiagram = $(".hero-diagram");
   const heroBase = $("#hero-base");
@@ -223,8 +339,7 @@
   let heroLength = heroPath.getTotalLength();
   let heroDisplayedTime = 0;
   const heroOnsetMinX = 610;
-  // Leave the last 1/20 of the original curve unavailable to the onset.
-  // Arc length makes the limit follow the curve rather than the viewport width.
+
   const heroOnsetMaxX = heroBase.getPointAtLength(
     heroBase.getTotalLength() * 0.95,
   ).x;
@@ -305,8 +420,7 @@
       point: q,
     } = heroAnchorAt(heroOnsetMinX + (heroOnsetSpan * heroOnsetValue) / 100);
     const tangent = { x: q.x - left[2].x, y: q.y - left[2].y };
-    // Shorten both tail handles as the onset advances. This keeps x monotone,
-    // preserves the original tangent, and prevents a late tail from looping back.
+
     const tailScale = Math.min(1, (1150 - q.x) / (1150 - 670));
     const handle = 170 * tailScale;
     const control = {
@@ -317,8 +431,7 @@
     const prefix = index
       ? `${heroCubic(heroSegments[0])} ${heroCubic(left)}`
       : heroCubic(left);
-    // Region geometry shares the exact onset with the trajectory; no fixed
-    // viewport split, so dragging and responsive scaling keep them aligned.
+
     heroSplitX = q.x;
     attr($("#hero-prior-mask"), { width: q.x + 60 });
     attr($("#hero-transition-mask"), { x: q.x, width: 1240 - q.x });
@@ -361,7 +474,7 @@
               ? "Earlier steering onset"
               : "Later steering onset",
     });
-    // Keep both labels inside the drawing when the marker nears its right edge.
+
     $$("text", heroOnset).forEach((text) =>
       text.setAttribute("x", Math.min(0, 1060 - q.x)),
     );
@@ -436,8 +549,7 @@
       heroDiagram.getScreenCTM().a,
       heroDiagram.getScreenCTM().b,
     );
-    // The hover zone follows the upper curve and extends to the region labels,
-    // leaving the title, authors, buttons, and surrounding whitespace alone.
+
     const label = event.target.closest("[data-hero-region]");
     const right = heroSamples.base.findIndex((point) => point.x >= p.x);
     let region = label?.dataset.heroRegion || null;
@@ -560,37 +672,43 @@
       setHeroOnset(values[e.key]);
     }
   });
-  // A filled circle gives reliable hit testing; keep its radius at 40 screen pixels.
+
   function sizeHeroOnsetHitArea() {
     const matrix = heroDiagram.getScreenCTM();
-    $(".hero-onset-hit", heroOnset).setAttribute(
-      "r",
-      40 / Math.hypot(matrix.a, matrix.b),
-    );
+    const scale = matrix && Math.hypot(matrix.a, matrix.b);
+    if (scale) $(".hero-onset-hit", heroOnset).setAttribute("r", 40 / scale);
   }
-  sizeHeroOnsetHitArea();
-  addEventListener("resize", () => {
+  new ResizeObserver(() => {
+    if (!heroStage.getClientRects().length) return;
     highlightHero([]);
     highlightHeroRegion(null);
     positionHeroRegionLabels();
     sizeHeroOnsetHitArea();
+  }).observe(heroStage);
+  document.fonts.ready.then(() => {
+    if (heroStage.getClientRects().length) positionHeroRegionLabels();
   });
-  document.fonts.ready.then(positionHeroRegionLabels);
 
-  // Motivation carousel. Timers advance only while this chapter is in view.
   let scene = 0,
     sceneTime = 0,
-    carouselPaused = false,
-    frequencyManual = null;
+    carouselPaused = false;
   let motivationInView = false;
   new IntersectionObserver(([entry]) => {
     motivationInView = entry.isIntersecting && entry.intersectionRatio >= 0.2;
   }, { threshold: 0.2 }).observe($(".motivation-stage"));
-  const durations = [window.TailSteerDrift.duration + 3, 18, 16, 22];
+  const motivationPlaybackRate = 1.5;
+  const frequencyStops = [0, 10, 20, 30, 40, 42, 44, 46, 48, 50];
+  const frequencyDuration = 13;
+  const stopDuration = frequencyDuration / (frequencyStops.length - 1);
+  $("#motivation").style.setProperty("--motivation-rate", motivationPlaybackRate);
+  const durations = [window.TailSteerDrift.duration + 3, 18, 16, 4];
   const panels = $$(".scene"),
     tabs = $$(".scene-tabs button");
+  function terminalFinished() {
+    return scene === 3 && sceneTime >= durations[3];
+  }
   function carouselButton() {
-    const stopped = paused || carouselPaused;
+    const stopped = paused || carouselPaused || terminalFinished();
     $("#carousel-play").textContent = stopped ? "▷" : "Ⅱ";
     $("#carousel-play").setAttribute(
       "aria-label",
@@ -600,9 +718,13 @@
   }
   function selectScene(index, focus = false) {
     clearCurationInspect();
+    if (scene === 1) stopFrequencyRequests();
     scene = (index + panels.length) % panels.length;
     sceneTime = 0;
-    frequencyManual = null;
+    if (scene === 1) {
+      displayedSnapshot = null;
+      frequencySeek = null;
+    }
     panels.forEach((p, i) => {
       p.hidden = i !== scene;
       p.classList.toggle("active", i === scene);
@@ -612,10 +734,12 @@
       t.setAttribute("aria-selected", String(i === scene));
       t.tabIndex = i === scene ? 0 : -1;
     });
-    $("#scene-count").textContent = `0${scene + 1} / 0${panels.length}`;
+    $("#motivation-title").textContent = panels[scene].dataset.heading;
     if (focus) tabs[scene].focus();
     if (scene === 2) curationGeometry = null;
+    if (scene === 3) loadTerminalResults();
     sceneTime = paused || carouselPaused ? durations[scene] * 0.85 : 0;
+    carouselButton();
     renderScene(sceneTime);
   }
   tabs.forEach((t, i) => t.addEventListener("click", () => selectScene(i)));
@@ -634,17 +758,35 @@
       );
     }
   });
-  $("#scene-prev").addEventListener("click", () => selectScene(scene - 1));
-  $("#scene-next").addEventListener("click", () => selectScene(scene + 1));
   $("#carousel-play").addEventListener("click", () => {
+    const restartTerminal = terminalFinished();
+    if (scene === 1) {
+      if ((paused || carouselPaused) && sceneTime >= frequencyDuration) {
+        stopFrequencyRequests();
+        displayedSnapshot = null;
+        frequencySeek = null;
+        sceneTime = 0;
+      } else if (!paused && !carouselPaused && displayedSnapshot !== null) {
+        frequencySeek = displayedSnapshot;
+        sceneTime = frequencyTimeAt(displayedSnapshot);
+        cancelFrequencyFrame();
+        imageQueue.cancel(frequencyAheadOwner);
+      }
+    }
     if (paused) {
       paused = false;
       updateMotionState();
-      carouselPaused = false;
       trainingButton();
-    } else carouselPaused = !carouselPaused;
-    frequencyManual = null;
+      carouselPaused = false;
+    } else {
+      carouselPaused = restartTerminal ? false : !carouselPaused;
+    }
+    if (restartTerminal) sceneTime = 0;
     carouselButton();
+    if (scene === 1) {
+      syncFrequency();
+      if (displayedSnapshot !== null && !pendingFrequency) preloadNextFrequency(displayedSnapshot);
+    }
   });
   $("#scene-drift").addEventListener("driftseek", ({ detail }) => {
     sceneTime = detail.time;
@@ -656,64 +798,43 @@
     carouselButton();
     renderScene(sceneTime);
   });
-  $$("[data-drift-next]").forEach((button) =>
-    button.addEventListener("click", () => selectScene(1, true)),
-  );
-  let swipeX = null;
+  let swipeStart = null;
   $(".motivation-stage").addEventListener(
     "touchstart",
     (e) => {
-      swipeX = e.target.closest("input,button,.drift-viewport") ? null : e.touches[0].clientX;
+      const touch = e.touches[0];
+      swipeStart = e.touches.length === 1 && !e.target.closest("input,button,.drift-viewport")
+        ? {x: touch.clientX, y: touch.clientY} : null;
     },
     { passive: true },
   );
   $(".motivation-stage").addEventListener(
     "touchend",
     (e) => {
-      if (swipeX !== null) {
-        const dx = e.changedTouches[0].clientX - swipeX;
-        if (Math.abs(dx) > 70) selectScene(scene + (dx < 0 ? 1 : -1));
-      }
-      swipeX = null;
+      if (!swipeStart) return;
+      const touch = e.changedTouches[0], dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > 1.4 * Math.abs(dy)) selectScene(scene + (dx < 0 ? 1 : -1));
     },
     { passive: true },
   );
+  $(".motivation-stage").addEventListener("touchcancel", () => { swipeStart = null; }, {passive: true});
   function renderScene(t) {
     if (scene === 0) window.TailSteerDrift.render(t);
-    $("#carousel-progress").style.width =
-      `${clamp(t / durations[scene]) * 100}%`;
-    if (scene === 1)
-      renderFrequency(
-        frequencyManual === null
-          ? (frequencyFrames[0]?.step ?? 0) +
-              (50 - (frequencyFrames[0]?.step ?? 0)) * smooth(clamp(t / 13))
-          : frequencyManual,
-      );
+    if (scene === 1) syncFrequency(t);
     if (scene === 2) renderCuration(t);
     if (scene === 3) renderTerminal(t);
   }
 
-  // Measured frequency data, with actual cached trajectory images.
-  let frequencyFrames = [],
-    frequencyReady = false;
+  let frequencyFrames = [];
   let msePoints = new Map(),
     mseMax = 0.16,
     mseTailMax = 0.01;
   const imageQueue = window.TailSteerImages;
-  const frequencyOwner = {},
-    frequencyIdleOwner = {};
-  let frequencyNear = false,
-    frequencyWarming = false;
+  const frequencyAheadOwner = {};
+  let frequencyNear = false;
   const loadImage = (src, priority = 1, owner = "illustrations") =>
     imageQueue.load(src, priority, owner);
-  function warmFrequency() {
-    if (!frequencyNear || frequencyWarming || !frequencyReady) return;
-    frequencyWarming = true;
-    for (const frame of frequencyFrames) {
-      imageQueue.warm(frame.state, frequencyIdleOwner);
-      imageQueue.warm(frame.error, frequencyIdleOwner);
-    }
-  }
   function assetFailure(error) {
     if (error.name !== "AbortError") console.error(error);
   }
@@ -754,13 +875,35 @@
         s,
       ),
     );
-  Promise.all(
-    ["frequency-sequence.json", "frequency-mse.json"].map(async (name) => {
-      const response = await fetch(`assets/${name}`, { cache: "no-cache" });
-      if (!response.ok) throw Error(`Frequency data unavailable: ${name}`);
-      return response.json();
-    }),
-  )
+  const frequencyVersions = {"frequency-sequence.json": "d9724e8237b6", "frequency-mse.json": "91addbbc0b7f"};
+  const frequencyRetry = $("#frequency-retry");
+  const frequencyVisible = () => frequencyNear && scene === 1 && activeChapter === "motivation";
+  function showFrequencyError(error) {
+    if (!frequencyVisible()) return;
+    assetFailure(error);
+    frequencyRetry.hidden = false;
+  }
+  async function retryFrequencyLoad(load, current) {
+    for (let attempt = 0; ; attempt++) {
+      if (!current()) throw new DOMException("Frequency view changed", "AbortError");
+      try {
+        return await load();
+      } catch (error) {
+        if (!current() || attempt === 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+      }
+    }
+  }
+  let frequencyRequest;
+  function loadFrequencyData() {
+    if (frequencyFrames.length || frequencyRequest) return;
+    frequencyRequest = retryFrequencyLoad(() => Promise.all(
+      Object.entries(frequencyVersions).map(async ([name, version]) => {
+        const response = await fetch("assets/" + name + "?v=" + version);
+        if (!response.ok) throw Error(`Frequency data unavailable: ${name}`);
+        return response.json();
+      }),
+    ), frequencyVisible)
     .then(([data, mse]) => {
       if (
         mse.sequence_data_sha256 !== data.data_sha256 ||
@@ -774,7 +917,6 @@
         )
       )
         throw Error("MSE must match the measured frequency trajectory");
-      frequencyFrames = data.frames;
       prepareMSE(mse.values);
       positionFrequencyLink();
       const { colors } = data;
@@ -805,13 +947,14 @@
             }),
           );
       }
+      frequencyFrames = data.frames;
       $("#frequency-progress").min = frequencyFrames[0].step;
       $("#frequency-progress").disabled = false;
-      renderFrequency(frequencyManual ?? (paused || carouselPaused ? 50 : 0));
+      syncFrequency();
     })
-    .catch(assetFailure);
+    .catch(showFrequencyError).finally(() => { frequencyRequest = null; });
+  }
 
-  // Both MSE axes start at zero; the tail inset magnifies measured steps 48–50.
   function prepareMSE(values) {
     msePoints = new Map(values.map((v) => [v.step, v.mse]));
     mseMax = Math.ceil(Math.max(...msePoints.values()) * 100) / 100;
@@ -945,72 +1088,119 @@
   ].forEach((selector) => frequencyLayoutObserver.observe($(selector)));
   document.fonts.ready.then(positionFrequencyLink);
 
-  let latestSnapshot = -1,
-    displayedSnapshot = -1;
-  function prepareFrequencyFrame(frame) {
-    return Promise.all(
-      [frame.state, frame.error].map((src) =>
-        loadImage(src, frequencyManual === null ? 1 : 0, frequencyOwner),
-      ),
-    );
+  let pendingFrequency = null, displayedSnapshot = null, frequencySeek = null;
+  function nextFrequencyStop(step) {
+    return frequencyStops.find(stop => stop > step);
+  }
+  function frequencyTimeAt(step) {
+    const i = frequencyStops.findIndex(stop => stop > step);
+    if (i < 0) return frequencyDuration;
+    const start = frequencyStops[i - 1];
+    return (i - 1 + (step - start) / (frequencyStops[i] - start)) * stopDuration;
+  }
+  function cancelFrequencyFrame() {
+    if (pendingFrequency) imageQueue.cancel(pendingFrequency);
+    pendingFrequency = null;
+  }
+  function stopFrequencyRequests() {
+    cancelFrequencyFrame();
+    imageQueue.cancel(frequencyAheadOwner);
+    frequencyRetry.hidden = true;
+  }
+  function syncFrequency(time = sceneTime) {
+    if (!frequencyVisible() || !frequencyRetry.hidden) return;
+    if (!frequencyFrames.length) { loadFrequencyData(); return; }
+    const index = Math.min(frequencyStops.length - 1, Math.floor(time / stopDuration + 1e-8));
+    let step = frequencySeek ?? frequencyStops[index];
+    if (frequencySeek === null && !paused && !carouselPaused && displayedSnapshot !== null) {
+      const next = nextFrequencyStop(displayedSnapshot);
+      step = next !== undefined && step >= next ? next : displayedSnapshot;
+    }
+    renderFrequency(step);
+  }
+  function preloadNextFrequency(step) {
+    imageQueue.cancel(frequencyAheadOwner);
+    if (paused || carouselPaused || !visible || navigator.connection?.saveData) return;
+    const nextStep = nextFrequencyStop(step);
+    const next = frequencyFrames.find(frame => frame.step === nextStep);
+    if (!next) return;
+    for (const src of [next.state, next.error]) {
+
+      loadImage(src, 2, frequencyAheadOwner).catch(() => {});
+    }
   }
   function frequencyCursor(progress) {
     const x = stepX(progress);
     attr($("#frequency-cursor"), { x1: x, x2: x });
     attr($("#frequency-clip"), { width: x - 42 });
   }
-  function renderFrequency(progress) {
-    if (!frequencyFrames.length || !frequencyNear) return;
-    const frame = frequencyFrames.reduce((a, b) =>
-      Math.abs(b.step - progress) < Math.abs(a.step - progress) ? b : a,
-    );
-    const snap = frame.step;
-    if (snap === latestSnapshot) {
-      if (displayedSnapshot === snap) frequencyCursor(progress);
+  function renderFrequency(snap) {
+    const playing = !paused && !carouselPaused;
+    if (pendingFrequency) {
+      if (pendingFrequency.step === snap) return;
+      cancelFrequencyFrame();
+    }
+    if (displayedSnapshot === snap) {
+      if (playing) frequencySeek = null;
       return;
     }
-    latestSnapshot = snap;
-    frequencyReady = false;
-    imageQueue.cancel(frequencyOwner);
-    prepareFrequencyFrame(frame)
+    const frame = frequencyFrames.find(item => item.step === snap);
+    const request = {step: snap};
+    pendingFrequency = request;
+    retryFrequencyLoad(() => Promise.all([frame.state, frame.error].map(src =>
+      loadImage(src, playing ? 1 : 0, request)
+    )), () => pendingFrequency === request && frequencyVisible())
       .then(([state, error]) => {
-        if (latestSnapshot !== snap) return;
+        if (pendingFrequency !== request || !frequencyVisible()) return;
         displayedSnapshot = snap;
+        if (playing && frequencySeek === snap) frequencySeek = null;
         $("#frequency-state").dataset.src = frame.state;
         $("#frequency-error").dataset.src = frame.error;
         $("#frequency-state").src = state.src;
         $("#frequency-error").src = error.src;
-        frequencyReady = true;
-        warmFrequency();
         $("#frequency-progress").value = snap;
         $("#frequency-progress-label").textContent = snap;
         $("#frequency-state").alt =
           `Actual decoded state after ${snap} denoising updates`;
         $("#frequency-step").textContent = snap;
-        $("#frequency-state-note").textContent =
-          `Actual decoded state · step ${snap}`;
-        $("#frequency-error-note").textContent = "Full-image MAE · scale 0–0.5";
         $("#frequency-error").alt =
           `Full-image RGB MAE heatmap after ${snap} denoising updates; the square highlights an illustrative non-edit area above the flowerpot`;
         renderMSE(snap);
-        frequencyCursor(progress);
+        frequencyCursor(snap);
+        preloadNextFrequency(snap);
       })
-      .catch(assetFailure);
+      .catch(error => {
+        if (pendingFrequency !== request || !frequencyVisible()) return;
+        imageQueue.cancel(request);
+        showFrequencyError(error);
+      })
+      .finally(() => {
+        if (pendingFrequency === request) pendingFrequency = null;
+      });
   }
   $("#frequency-progress").addEventListener("input", (e) => {
-    frequencyManual = Number(e.target.value);
+    frequencySeek = Number(e.target.value);
+    sceneTime = frequencyTimeAt(frequencySeek);
     carouselPaused = true;
+    frequencyRetry.hidden = true;
+    imageQueue.cancel(frequencyAheadOwner);
     carouselButton();
-    renderFrequency(frequencyManual);
+    syncFrequency();
   });
+  function retryFrequency() {
+    if (!frequencyVisible() || frequencyRetry.hidden) return;
+    frequencyRetry.hidden = true;
+    syncFrequency();
+  }
+  frequencyRetry.addEventListener("click", retryFrequency);
+  window.addEventListener("online", retryFrequency);
 
-  // Preserve the selected source pixels exactly. Both masks are complementary.
   let editType = "local",
     compositeReady = false;
   const curationFlow = $("#curation-flow");
   const localCuration = {
-    source: $("#curation-source").getAttribute("src"),
-    generated: $("#curation-generated").getAttribute("src"),
+    source: $("#curation-source").dataset.src,
+    generated: $("#curation-generated").dataset.src,
     sourceAlt: $("#curation-source").alt,
     generatedAlt: $("#curation-generated").alt,
     prompt: $("#curation-prompt").textContent.trim(),
@@ -1081,13 +1271,17 @@
         localCuration.source,
         localCuration.generated,
         "assets/curation-keep_mask.webp?v=a26f0e6bb8e4",
-      ].map((src) => loadImage(src)),
+      ].map((src) => loadImage(src, 1, curationOwner)),
     );
     if (
       src.naturalWidth !== generated.naturalWidth ||
       src.naturalHeight !== generated.naturalHeight
     )
       throw new Error("Endpoint composition requires aligned source and result images");
+    if (editType === "local") {
+      $("#curation-source").src = src.src;
+      $("#curation-generated").src = generated.src;
+    }
     localCuration.aspectRatio = src.naturalWidth / src.naturalHeight;
     if (editType === "local")
       curationFlow.style.setProperty(
@@ -1125,26 +1319,33 @@
     if (scene === 2) renderCuration(paused || carouselPaused ? 15 : sceneTime);
   }
   let compositePreparing = false;
-  new IntersectionObserver(
-    ([entry]) => {
-      frequencyNear = entry.isIntersecting;
-      if (frequencyNear) {
-        if (!compositePreparing) {
+  const curationOwner = {};
+  const sceneObserver = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (target.id === "scene-frequency") {
+        frequencyNear = isIntersecting;
+        if (frequencyNear) syncFrequency();
+        else stopFrequencyRequests();
+      } else if (isIntersecting) {
+        const icon = target.querySelector('img[data-src*="frozen-base-model"]');
+        if (icon && !icon.hasAttribute("src")) icon.src = icon.dataset.src;
+        if (!compositeReady && !compositePreparing) {
           compositePreparing = true;
-          prepareComposite().catch(assetFailure);
+          prepareComposite().catch(error => {
+            assetFailure(error);
+            if (error.name === "AbortError" && !target.hidden && $("#motivation").hasAttribute("data-in-view")) {
+              sceneObserver.unobserve(target);
+              sceneObserver.observe(target);
+            }
+          }).finally(() => { compositePreparing = false; });
         }
-        renderFrequency(frequencyManual ?? (paused || carouselPaused ? 50 : 0));
-        warmFrequency();
       } else {
-        imageQueue.cancel(frequencyIdleOwner);
-        imageQueue.cancel(frequencyOwner);
-        frequencyWarming = false;
-        frequencyReady = false;
-        latestSnapshot = -1;
+        imageQueue.cancel(curationOwner);
       }
-    },
-    { rootMargin: "150px 0px" },
-  ).observe($("#motivation"));
+    }
+  }, {rootMargin:"120px 0px"});
+  sceneObserver.observe($("#scene-frequency"));
+  sceneObserver.observe($("#scene-curation"));
   function changeEditType(type) {
     clearCurationInspect();
     editType = type;
@@ -1173,6 +1374,7 @@
       ? "Keep the image exactly unchanged."
       : localCuration.prompt;
     $("#identity-target").hidden = !identity;
+    if (identity && !$("#identity-target").hasAttribute("src")) $("#identity-target").src = $("#identity-target").dataset.src;
     canvasIds.forEach((id) => ($("#" + id).hidden = identity));
     $("#curation-target").setAttribute(
       "aria-label",
@@ -1181,29 +1383,22 @@
         : "Preservation-aware endpoint: source pixels outside the edit region, generated pixels inside it.",
     );
     $("#equation-source-mask").hidden = identity;
-    $("#equation-plus").hidden = identity;
-    $("#equation-edit-term").hidden = identity;
+    $("#equation-correction").hidden = identity;
     $(".curation-symbol[data-curation-part='edit']").disabled = identity;
-    $("#equation-source-meaning").textContent = identity
-      ? "Entire source image"
-      : "Preserved source pixels";
     $(".equation-term[data-curation-part='source']").setAttribute(
       "aria-label",
       identity
         ? "Source term: the entire source image"
         : "Source term: preserve the source pixels selected by M",
     );
-    $("#curation-equation-note").innerHTML = identity
-      ? "M = 1 everywhere. <br>The endpoint is the source."
-      : "M selects what stays. <br>1 − M selects the edit.";
     $("#source-label").innerHTML = identity
       ? '<i class="legend-dot green"></i><span class="mask-symbol">M = 1</span> · Entire source'
-      : '<i class="legend-dot green"></i><span class="mask-symbol">M</span> · Content to preserve';
+      : '<i class="legend-dot green"></i><span class="mask-symbol">M</span> · Preserved region';
     $("#base-label").innerHTML = identity
-      ? "Not used in target"
-      : '<i class="legend-dot blue"></i><span class="mask-symbol">1 − M</span> · The model’s own edit';
+      ? "Excluded"
+      : '<i class="legend-dot blue"></i><span class="mask-symbol">1 − M</span> · Edited region';
     $("#target-label").innerHTML = identity
-      ? '<i class="legend-dot green"></i>Exactly the source image'
+      ? '<i class="legend-dot green"></i>Source'
       : '<i class="legend-dot green"></i>Preserve <span>+</span> <i class="legend-dot blue"></i>Edit';
     renderCuration(paused || carouselPaused ? 15 : 0);
   }
@@ -1246,8 +1441,6 @@
     return boxes;
   }
 
-  // Move the actual complementary cutouts from their donor images into one frame.
-  // Geometry is measured on scene entry / resize, never on each animation frame.
   function renderCuration(t) {
     curationTime = t;
     if (!curationGeometry) curationGeometry = measureCuration();
@@ -1315,85 +1508,90 @@
     if (scene === 2) renderCuration(curationTime);
   }).observe(curationFlow);
 
-  // Terminal-only experiment: images are taken directly from paper Figure 2.
-  const terminalRows = $$(".terminal-row");
-  fetch("assets/terminal-sequence.json", { cache: "no-cache" })
-    .then((response) => {
-      if (!response.ok) throw new Error("Unable to load Figure 2 results");
-      return response.json();
-    })
-    .then(({ rows }) => {
-      for (const { method, frames } of rows) {
-        const row = terminalRows.find((el) => el.dataset.terminal === method);
-        for (const { turn, src } of frames) {
-          const cell = document.createElement("td");
-          cell.dataset.turn = `Turn ${turn}`;
-          const img = document.createElement("img");
-          img.loading = "lazy";
-          img.src = src;
-          img.width = 347;
-          img.height = 217;
-          img.alt = `${$("strong", row).textContent}, ${$(".terminal-schedule", row).textContent}, after ${turn} edits`;
-          cell.append(img);
-          row.append(cell);
+  const terminalGrid = $("#terminal-grid");
+  const terminalStatus = $("#terminal-status");
+  function terminalRetry() {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Reload comparison";
+    retry.onclick = loadTerminalResults;
+    terminalStatus.replaceChildren(retry);
+  }
+  const terminalRows = new IntersectionObserver(entries => {
+    for (const {target:row,isIntersecting} of entries) {
+      if (!isIntersecting || scene !== 3) {
+        imageQueue.cancel(row);
+        continue;
+      }
+      const images = $$("img:not([src])", row);
+      if (!images.length) continue;
+      Promise.all(images.map(img => imageQueue.load(img.dataset.src,1,row))).then(frames => {
+        images.forEach((img,i) => {img.src=frames[i].src;});
+        terminalRows.unobserve(row);
+        if (!terminalGrid.querySelector("img:not([src])")) terminalGrid.dataset.ready = "true";
+      }).catch(error => { if(error.name !== "AbortError") terminalRetry(); });
+    }
+  }, {rootMargin:"100px 0px"});
+  async function loadTerminalResults() {
+    if (terminalGrid.dataset.ready || terminalGrid.getAttribute("aria-busy") === "true") return;
+    terminalGrid.setAttribute("aria-busy", "true");
+    terminalStatus.replaceChildren();
+    try {
+      const body = terminalGrid.tBodies[0];
+      if (!body.rows.length) {
+        const response = await fetch("assets/terminal-sequence.json?v=91b34d9ebda4");
+        if (!response.ok) throw Error("Terminal results unavailable");
+        const {rows} = await response.json();
+        const series = new Map(rows.map(({method, frames}) =>
+          [method, new Map(frames.map(frame => [frame.turn, frame.src]))]));
+        const turns = [...new Set(rows.flatMap(row => row.frames.map(frame => frame.turn)))].sort((a, b) => a - b);
+        const methods = $$("thead [data-method]", terminalGrid);
+        const fragment = document.createDocumentFragment();
+        for (const turn of turns) {
+          const row = document.createElement("tr");
+          row.dataset.turn = turn;
+          const header = document.createElement("th");
+          header.scope = "row";
+          header.textContent = turn;
+          row.append(header);
+          for (const method of methods) {
+            const src = series.get(method.dataset.method)?.get(turn);
+            if (!src) throw Error("Missing terminal result");
+            const img = new Image(347, 217);
+            img.alt = method.textContent + ", edit turn " + turn;
+            img.dataset.src = src;
+            img.decoding = "async";
+            row.insertCell().append(img);
+          }
+          fragment.append(row);
+        }
+        body.replaceChildren(fragment);
+      }
+      for (const row of body.rows) {
+        if (row.querySelector("img:not([src])")) {
+          terminalRows.unobserve(row);
+          terminalRows.observe(row);
         }
       }
-      $("#terminal-grid").dataset.ready = "true";
-    })
-    .catch((error) => console.error(error));
+    } catch {
+      terminalRetry();
+    } finally {
+      terminalGrid.setAttribute("aria-busy", "false");
+    }
+  }
 
-  // Schematic extension of the toy intervention, not a measured trajectory.
-  const terminalX = (p) => 30 + 600 * p;
-  const terminalBaseY = (p) => 45 + 18 * Math.sin(Math.PI * p) - 20 * p ** 3;
-  const terminalPath = (y) =>
-    Array.from({ length: 101 }, (_, i) => {
-      const p = i / 100;
-      return `${i ? "L" : "M"}${terminalX(p).toFixed(2)},${y(p).toFixed(2)}`;
-    }).join(" ");
-  attr($("#terminal-base-path"), { d: terminalPath(terminalBaseY) });
-  const terminalTailSteps = $$("#terminal-tail-steps circle");
+  const terminalGradient = $("#terminal-gradient");
+  const terminalDot = $("#terminal-gradient-dot");
+  let gradientLength;
   function renderTerminal(t) {
-    const progress = smooth(t / 2.6);
-    attr($("#terminal-final-update"), {
-      "stroke-dasharray": "1",
-      "stroke-dashoffset": 1 - progress,
-    });
-    attr($("#terminal-train-dot"), {
-      cx: 380 + 140 * progress,
-      cy: 56 + 29 * progress,
-      opacity: t < 2.6 ? 1 : 0,
-    });
-    const row = t < 3 || t >= 15 ? -1 : Math.floor((t - 3) / 4);
-    terminalRows.forEach((el, i) =>
-      el.classList.toggle("is-active", i === row),
-    );
-    $(".terminal-cause").classList.toggle("is-active", row === 2);
-
-    const expansion = smooth((t - 15) / 3);
-    const start = 0.98 - 0.33 * expansion;
-    const y = (p) => terminalBaseY(p) + 50 * smooth((p - start) / (1 - start));
-    attr($("#terminal-refined-path"), { d: terminalPath(y) });
-    attr($("#terminal-prior-region"), { width: 600 * start });
-    attr($("#terminal-tail-region"), {
-      x: terminalX(start),
-      width: 600 * (1 - start),
-    });
-    attr($("#terminal-onset"), {
-      transform: `translate(${terminalX(start)} ${terminalBaseY(start)})`,
-    });
-    attr($("#terminal-onset-label"), { x: terminalX(start) });
-    terminalTailSteps.forEach((el, i) => {
-      const p = start + ((1 - start) * (i + 1)) / 5;
-      attr(el, { cx: terminalX(p), cy: y(p), opacity: expansion });
-    });
-    const p = smooth((t - 18) / 3);
-    attr($("#terminal-model-dot"), {
-      cx: terminalX(p),
-      cy: y(p),
-      opacity: t >= 18 ? 1 : 0,
-    });
-    $("#scene-terminal").dataset.phase =
-      t < 3 ? "supervise" : t < 15 ? ["base", "switch", "all"][row] : "extend";
+    const progress = clamp((t - 0.4) / 2.1);
+    const moving = progress > 0 && progress < 1;
+    terminalDot.setAttribute("opacity", moving ? "1" : "0");
+    if (moving) {
+      gradientLength ||= terminalGradient.getTotalLength();
+      const point = terminalGradient.getPointAtLength(gradientLength * progress);
+      attr(terminalDot, {cx: point.x, cy: point.y});
+    }
   }
   $("#terminal-target-link").addEventListener("click", () =>
     selectScene(2, true),
@@ -1407,7 +1605,7 @@
     renderTerminal(0);
   });
 
-  // One persistent diagram. Only the active teaching layer changes between phases.
+  const trainingPlaybackRate = 1.5;
   const phaseDurations = [3, 3.5, 5.5, 4, 7, 7, 6.5, 6];
   const phaseStarts = phaseDurations.map((_, i) =>
     phaseDurations.slice(0, i).reduce((sum, value) => sum + value, 0),
@@ -1434,7 +1632,7 @@
   const terminalTime = 0.98;
   const targetY = 340;
   const blendWeight = (t) => clamp((terminalTime - t) / (terminalTime - onset));
-  // Illustrative state-dependent teacher field. This is not experimental latent data.
+
   const baseVelocityY = (t, y) => baseDY(t) + 0.4 * (baseY(t) - y);
   const targetVelocityY = (t, y) => {
     const lambda = blendWeight(t);
@@ -1450,8 +1648,7 @@
     const h = (terminalTime - onset) / 256;
     let y = baseY(onset);
     guidedCurve = [{ y, dy: baseDY(onset) }];
-    // Integrate the very same blended field drawn as v*. Its arrow is therefore
-    // tangent to the guided curve, rather than an independently chosen direction.
+
     for (let i = 0; i < 256; i++) {
       const t = onset + i * h;
       const a = targetVelocityY(t, y);
@@ -1491,64 +1688,6 @@
       return `${i ? "L" : "M"}${X(t).toFixed(3)},${y.toFixed(3)}`;
     }).join(" ");
   }
-  const phases = [
-    [
-      "01 / THE BASE TRAJECTORY",
-      "Start from the learned prior.",
-      "Initialize from the frozen base model.",
-      "x₀ → x₁<sup>base</sup>",
-      "The original denoising trajectory.",
-    ],
-    [
-      "01 / THE PRESERVATION TARGET",
-      "Keep the edit. Restore the rest.",
-      "The endpoint constructed in Motivation becomes the training target.",
-      "x₁<sup>tgt</sup> = M ⊙ x<sup>src</sup> + (1 − M) ⊙ x₁<sup>base</sup>",
-      "Same early dynamics; a corrected tail.",
-    ],
-    [
-      "02 / CHOOSE THE ONSET",
-      "Choose where steering begins.",
-      "The shared beginning stays fixed as the tail changes.",
-      "k ≤ kₛ &nbsp; | &nbsp; k > kₛ",
-      "Prior region → transition region.",
-    ],
-    [
-      "03 / CACHE THE BASE STATES",
-      "Keep anchors before the tail.",
-      "Cache every ≤3 updates, including the onset. No restarts inside the tail.",
-      "x<sub>anchor</sub> → x<sub>k</sub>",
-      "Prior: nearest preceding cache. Tail: fixed onset.",
-    ],
-    [
-      "04 / LEARN THE PRIOR",
-      "Roll out. Match the base velocity.",
-      "Start at the nearest preceding cache; train at the reached state.",
-      "v* = v<sup>base</sup>(x<sub>k</sub>, k, c)",
-      "Fit vθ to v*. Only this prediction receives gradients.",
-    ],
-    [
-      "05 / FOLLOW YOUR OWN TAIL",
-      "Always restart from the onset.",
-      "Self-roll out to a sampled tail step. Recompute both velocities there.",
-      "v<sup>pres</sup> = (x₁<sup>tgt</sup> − x<sub>k</sub>) / (1 − k)",
-      "Both velocities use xₖ reached by the current model.",
-    ],
-    [
-      "06 / BLEND THE SUPERVISION",
-      "Shift from prior to preservation.",
-      "Later in the tail, less base velocity and more endpoint correction.",
-      "v* = λv<sup>base</sup> + (1 − λ)v<sup>pres</sup>",
-      "MSE(vθ, stopgrad(v*)) · λ decreases from 1 to 0.",
-    ],
-    [
-      "07 / INFERENCE",
-      "One model. The whole trajectory.",
-      "The learned correction is now part of the editor.",
-      "x₀ → TailSteer → x₁",
-      "Teacher, targets and blending are used only for training.",
-    ],
-  ];
   function trainingButton() {
     const stopped = paused || trainingPaused || trainingDone;
     $("#training-play").textContent = stopped ? "▷" : "Ⅱ";
@@ -1599,12 +1738,6 @@
     if (p === trainingPhase) return;
     trainingPhase = p;
     $("#training-svg").dataset.phase = p;
-    const [label, title, copy, equation, explain] = phases[p];
-    $("#training-phase-label").textContent = label;
-    $("#training-phase-title").textContent = title;
-    $("#training-phase-copy").textContent = copy;
-    $("#training-equation").innerHTML =
-      `<span class="equation-symbol">${equation}</span><span class="equation-explainer">${explain}</span>`;
     $("#vector-base-label").innerHTML =
       `${p === 6 ? "λ" : p === 4 ? "v* = " : ""}v<tspan baseline-shift="super" font-size="11">base</tspan>`;
     $("#vector-pres-label").innerHTML =
@@ -1716,11 +1849,6 @@
     $("#steering-onset").value = Math.round(onset * 50);
     $("#training-progress-fill").style.transform =
       `scaleX(${clamp(time / totalTime)})`;
-    const copyAlpha =
-      paused || trainingPaused || trainingDone
-        ? 1
-        : smooth(elapsed / 0.25) * (p === 7 ? 1 : exitPhase(p, 0.25));
-    $(".training-description").style.opacity = copyAlpha;
 
     attr($("#training-base"), {
       d: path(0, p === 0 ? smooth(local) : 1, "base"),
@@ -1746,7 +1874,7 @@
       $("#training-anchors").replaceChildren();
       const anchors = [0];
       for (let t = 0.06; t < onset - 0.001; t += 0.06) anchors.push(t);
-      // The triangle already marks the cached onset; no overlapping green ring.
+
       anchors.forEach((t) =>
         $("#training-anchors").append(
           node("circle", {
@@ -1921,21 +2049,79 @@
   }
 
   function renderStatic() {
-    animateHero(7);
-    renderFrequency(50);
+    if (activeChapter === "home") animateHero(7);
+    if (scene === 1) {
+      frequencySeek = null;
+      sceneTime = durations[scene] * 0.85;
+    }
     renderScene(durations[scene] * 0.85);
     trainingTime = totalTime;
     trainingDone = true;
     trainingButton();
     renderTraining(totalTime);
   }
-  updateChapter();
+
+  const preload = window.TailSteerPreload;
+  preload.register("framework", (tier) => ({ previews: tier === 0 ? ["assets/math-serif.ttf"] : [] }));
+  preload.register("overview", (tier) => ({
+    previews:
+      tier === 0
+        ? $$("#home [data-home-icon]").map((im) => im.dataset.homeIcon)
+        : $$("#model-links img").map((im) => im.dataset.src),
+  }));
+  preload.register("curation", (tier) => ({
+    previews:
+      tier === 0
+        ? [
+            localCuration.source,
+            localCuration.generated,
+            "assets/curation-keep_mask.webp?v=a26f0e6bb8e4",
+            $("#scene-curation img[data-src*='frozen-base-model']").dataset.src,
+          ]
+        : ["assets/identity-source.webp", "assets/identity-generated.webp"],
+  }));
+  let frequencyEntry, terminalEntry;
+  preload.register("frequency", async (tier) => {
+    if (!frequencyEntry) {
+      const res = await fetch(
+        "assets/frequency-sequence.json?v=" + frequencyVersions["frequency-sequence.json"],
+        { priority: "low" },
+      );
+      if (!res.ok) throw Error("Frequency sequence unavailable");
+      frequencyEntry = (await res.json()).frames;
+    }
+    const endpoint = frequencyEntry.at(-1);
+    const first = paused || carouselPaused ? endpoint : frequencyEntry[0];
+    const frames = tier === 0 ? [first] :
+      frequencyEntry.filter(frame => [frequencyStops[0], frequencyStops[1], endpoint.step].includes(frame.step));
+    return {
+      previews: [
+        ...frames.flatMap((frame) => [frame.state, frame.error]),
+        "assets/frequency-mse.json?v=" + frequencyVersions["frequency-mse.json"],
+      ],
+    };
+  });
+  preload.register("terminal", async (tier) => {
+    if (!terminalEntry) {
+      const res = await fetch("assets/terminal-sequence.json?v=91b34d9ebda4", { priority: "low" });
+      if (!res.ok) throw Error("Terminal sequence unavailable");
+      terminalEntry = (await res.json()).rows;
+    }
+    return {
+      previews: terminalEntry.flatMap((row) =>
+        (tier === 0 ? row.frames.slice(0, 1) : row.frames.slice(1)).map((f) => f.src),
+      ),
+    };
+  });
+
   renderTraining(0);
   renderScene(0);
   animateHero(0);
   if (paused) renderStatic();
   carouselButton();
   trainingButton();
+  openLocationChapter();
+  requestAnimationFrame(() => { nav.dataset.ready = ""; });
   let previous = performance.now();
   function tick(now) {
     const dt = Math.min((now - previous) / 1000, 0.08);
@@ -1946,17 +2132,27 @@
         animateHero(heroTime);
       }
       if (
-        motivationInView &&
-        !carouselPaused &&
+        activeChapter === "motivation" && motivationInView &&
+        !carouselPaused && !terminalFinished() &&
         !curationInspect
       ) {
-        if ((scene !== 1 || frequencyReady) && (scene !== 2 || compositeReady))
-          sceneTime += dt;
-        if (sceneTime > durations[scene]) selectScene(scene + 1);
+        if (scene === 1) {
+          if (frequencyNear && displayedSnapshot !== null && frequencySeek === null && frequencyRetry.hidden) {
+            const next = nextFrequencyStop(displayedSnapshot);
+            const limit = next === undefined ? Infinity : frequencyTimeAt(next);
+            sceneTime = Math.min(limit, sceneTime + dt * motivationPlaybackRate);
+          }
+        } else if (scene !== 2 || compositeReady) {
+          sceneTime += dt * motivationPlaybackRate;
+        }
+        if (terminalFinished()) {
+          sceneTime = durations[3];
+          carouselButton();
+        } else if (sceneTime > durations[scene]) selectScene(scene + 1);
         renderScene(sceneTime);
       }
-      if (trainingInView && !trainingPaused && !trainingDone) {
-        trainingTime += dt;
+      if (activeChapter === "training" && trainingInView && !trainingPaused && !trainingDone) {
+        trainingTime += dt * trainingPlaybackRate;
         if (trainingTime >= totalTime) {
           trainingTime = totalTime;
           trainingDone = true;
